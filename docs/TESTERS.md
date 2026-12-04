@@ -2,9 +2,9 @@
 
 > 작성일 2026-12-04 · 정식 출시 조건: 테스터 **12명 이상이 14일 연속** 참여 ([`RELEASE.md`](./RELEASE.md) 6.5)
 
-보내기 전에 `{그룹 링크}`, `{참여 링크}`를 실제 주소로 바꿉니다.
+보내기 전에 `{그룹 링크}`를 실제 주소로 바꿉니다.
 
-- `{참여 링크}`: Play Console › 비공개 테스트 › Alpha › **테스터** 탭 아래의 **링크 복사** (심사 통과 후 동작)
+- 참여 링크: `https://play.google.com/apps/testing/kr.naturetec.dinnerdecision` (Play Console › 비공개 테스트 › Alpha › **테스터** 탭 아래 **테스터 참여 방법**의 링크와 같은지 확인. 심사 통과 후 동작)
 - `{그룹 링크}`: Google 그룹으로 모을 때만. 이메일 목록으로 모을 때는 이 줄을 지우고 이메일을 따로 받습니다.
 
 ---
@@ -22,7 +22,7 @@
 
 ■ 참여 방법 (Android 휴대폰만 가능)
 1. 그룹 가입: {그룹 링크}
-2. 테스터 참여: {참여 링크} → [테스터 되기]
+2. 테스터 참여: https://play.google.com/apps/testing/kr.naturetec.dinnerdecision → [테스터 되기]
 3. 같은 화면의 [Google Play에서 다운로드]로 설치
 
 ■ 부탁드릴 것
@@ -53,7 +53,7 @@
 
 ■ 참여 방법
 1. Google 그룹 가입: {그룹 링크}
-2. 테스트 참여: {참여 링크} → [테스터 되기] → Play 스토어에서 설치
+2. 테스트 참여: https://play.google.com/apps/testing/kr.naturetec.dinnerdecision → [테스터 되기] → Play 스토어에서 설치
 3. 14일 동안 삭제하지 말아 주세요
 
 의견·버그 제보: dontforgetcosmos@gmail.com
