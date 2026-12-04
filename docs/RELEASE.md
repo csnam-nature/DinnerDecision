@@ -17,7 +17,7 @@
 | 출시용 서명 설정 | `app/android/app/build.gradle.kts` (`key.properties`가 있으면 그 키로 서명) | ✅ |
 | 출시 빌드 설정 파일 | `app/dart_defines.release.example.json` → `dart_defines.release.json` (git 제외) | ✅ |
 | 서명된 AAB | `app/build/app/outputs/bundle/release/app-release.aab` (3장) | ✅ 빌드 성공 · 올리기 직전에 다시 빌드 |
-| 개인정보처리방침 | 서버 `GET /privacy` (`server/src/privacy.ts`), 앱 설정 › 정보 › 개인정보처리방침 | ✅ 운영자 naturetec, 문의 이메일 반영 · ⏳ 배포 서버에서 열리는지 확인 |
+| 개인정보처리방침 | 서버 `GET /privacy` (`server/src/privacy.ts`), 앱 설정 › 정보 › 개인정보처리방침 | ✅ 운영자 CHUNSHIK NAM(개인), 문의 이메일 반영 (시행일 2026-12-04) · ⏳ 배포 서버에서 열리는지 확인 |
 | 스토어 그래픽 이미지 (1024×500), 스토어 아이콘 (512×512) | `docs/store/` | ✅ |
 | 스토어 문안 | 이 문서 4장 | ✅ 초안 2 (2026-12-04, 설정 기능 반영) |
 | 데이터 보안 양식 답안 | 이 문서 5장 | ✅ |

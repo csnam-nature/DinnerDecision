@@ -3,8 +3,8 @@
  * 앱이 실제로 하는 일과 맞아야 한다. 동작을 바꾸면 이 내용도 같이 고친다.
  *
  */
-export const PRIVACY_VERSION = '2026-11-23';
-const OPERATOR = 'naturetec';
+export const PRIVACY_VERSION = '2026-12-04';
+const OPERATOR = 'CHUNSHIK NAM';
 const CONTACT = 'dontforgetcosmos@gmail.com';
 
 export const PRIVACY_HTML = `<!DOCTYPE html>
