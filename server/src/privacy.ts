@@ -3,8 +3,8 @@
  * 앱이 실제로 하는 일과 맞아야 한다. 동작을 바꾸면 이 내용도 같이 고친다.
  *
  */
-export const PRIVACY_VERSION = '2026-11-23';
-const OPERATOR = 'naturetec';
+export const PRIVACY_VERSION = '2026-12-04';
+const OPERATOR = 'CHUNSHIK NAM';
 const CONTACT = 'dontforgetcosmos@gmail.com';
 
 export const PRIVACY_HTML = `<!DOCTYPE html>
@@ -12,7 +12,7 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>개인정보처리방침 · 오늘 저녁 뭐 먹지</title>
+<title>개인정보처리방침 · 여기서 뭐 먹지</title>
 <style>
   body { font-family: -apple-system, 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
          max-width: 720px; margin: 0 auto; padding: 24px 20px 64px; line-height: 1.7; color: #212529; }
@@ -26,15 +26,15 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 </head>
 <body>
 <h1>개인정보처리방침</h1>
-<p class="muted">오늘 저녁 뭐 먹지 · 시행일 ${PRIVACY_VERSION}</p>
+<p class="muted">여기서 뭐 먹지 · 시행일 ${PRIVACY_VERSION}</p>
 
-<p>${OPERATOR}(이하 "운영자")는 「오늘 저녁 뭐 먹지」 앱(이하 "앱")을 이용하는 분의 개인정보를 소중히 다룹니다.
+<p>${OPERATOR}(이하 "운영자")는 「여기서 뭐 먹지」 앱(이하 "앱")을 이용하는 분의 개인정보를 소중히 다룹니다.
 앱은 <strong>회원가입이 없고</strong>, 식사 기록과 사진은 <strong>이용자의 휴대폰에만</strong> 저장합니다.</p>
 
 <h2>1. 처리하는 정보와 목적</h2>
 <table>
 <tr><th>정보</th><th>목적</th><th>어디에, 얼마나</th></tr>
-<tr><td>위치(위도·경도)</td><td>주변 음식점 찾기, 동 이름 표시, 날씨 조회</td>
+<tr><td>위치(위도·경도)</td><td>주변 음식점 찾기, 동 이름 표시, 날씨·미세먼지 조회</td>
 <td>앱이 약 100m 단위로 줄인 값을 운영자 서버로 보냅니다. 서버는 외부 서비스에 조회한 뒤 <strong>위치를 저장하거나 기록하지 않습니다.</strong>
 정확한 위치는 휴대폰 안에서 거리 계산에만 씁니다.</td></tr>
 <tr><td>위치 검색어</td><td>위치를 직접 정할 때 주소·장소 검색</td><td>서버가 외부 서비스에 조회만 하고 저장하지 않습니다.</td></tr>
@@ -60,6 +60,7 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 <tr><td>Cloudflare (서버 운영)</td><td>운영자 서버 실행</td><td>요청 내용(줄인 위치), 접속 IP</td></tr>
 <tr><td>카카오 로컬 API</td><td>음식점·동 이름·주소 검색</td><td>운영자 서버가 줄인 위치·검색어로 조회 (이용자 IP는 전달되지 않음)</td></tr>
 <tr><td>기상청 단기예보 (공공데이터포털)</td><td>날씨</td><td>운영자 서버가 약 5km 격자 번호로 조회</td></tr>
+<tr><td>에어코리아 대기오염정보 (한국환경공단, 공공데이터포털)</td><td>미세먼지</td><td>운영자 서버가 줄인 위치를 좌표 변환(카카오)한 값으로 가까운 측정소를 찾고, 측정소 이름으로 조회</td></tr>
 <tr><td>네이버 지도</td><td>앱 안 지도 표시</td><td>지도를 보여주는 영역 정보(지도 앱·SDK가 직접 처리)</td></tr>
 <tr><td>Google Firebase</td><td>오류 수집, 앱 인증</td><td>1장의 오류 정보·앱 인증 정보</td></tr>
 </table>
@@ -71,7 +72,7 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 <h2>5. 보관과 파기</h2>
 <ul>
 <li>휴대폰의 기록·사진: 이용자가 지우거나 앱을 삭제하면 지워집니다.</li>
-<li>서버의 음식점·날씨 캐시: 개인정보가 아닌, 위치와 무관한 지역 칸 단위의 공개 정보입니다. 24시간(날씨 20분)이 지나면 쓰지 않고 하루 한 번 지웁니다.</li>
+<li>서버의 음식점·날씨·측정소 캐시: 개인정보가 아닌, 위치와 무관한 지역 칸 단위의 공개 정보입니다. 음식점 24시간, 날씨·미세먼지 20분, 가까운 측정소 30일이 지나면 쓰지 않고 하루 한 번 지웁니다.</li>
 <li>호출 제한 기록: 하루 안에 지웁니다.</li>
 </ul>
 

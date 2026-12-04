@@ -13,7 +13,7 @@ class DinnerDecisionApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
     return MaterialApp.router(
-      title: '오늘 저녁 뭐 먹지',
+      title: '여기서 뭐 먹지',
       debugShowCheckedModeBanner: false,
       routerConfig: ref.watch(routerProvider),
       theme: buildAppTheme(Brightness.light),

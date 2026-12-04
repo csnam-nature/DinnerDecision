@@ -372,19 +372,52 @@ final placeRepositoryProvider = Provider<PlaceRepository>((ref) {
         );
 });
 
+/// 주변 식당 목록과 불러온 정도.
+class NearbyPlaces {
+  const NearbyPlaces(
+    this.places, {
+    this.loadingMore = false,
+    this.complete = true,
+    this.error,
+  });
+
+  /// 지금까지 받은 반경 안 식당. 가까운 순.
+  final List<NearbyPlace> places;
+
+  /// 가까운 곳을 먼저 보여주고 나머지를 이어 받는 중인지.
+  final bool loadingMore;
+
+  /// 반경 안을 모두 확인했는지. false면 '더 불러오기'로 이어서 채울 수 있다.
+  final bool complete;
+
+  /// 이어 받다가 실패한 이유. 받은 만큼은 [places]에 있다.
+  final Object? error;
+}
+
 /// 현재 위치에서 검색 반경 안에 있는 식당. 가까운 순.
-final nearbyPlacesProvider = FutureProvider<List<NearbyPlace>>((ref) async {
+///
+/// 식당이 많은 동네는 저장소가 여러 번에 나눠 받는데, 받을 때마다 새 값을 내보내서
+/// 첫 묶음(가까운 약 200곳)부터 바로 보여주고 나머지는 뒤에서 채운다.
+/// `nearbyPlacesProvider.future`는 그때까지 받은 가장 최근 값이다.
+final nearbyPlacesProvider = StreamProvider<NearbyPlaces>((ref) async* {
   final location = await _requireLocation(ref);
   final radiusM = ref.watch(settingsProvider.select((s) => s.radiusM));
-  final restaurants = await ref
+  final batches = ref
       .watch(placeRepositoryProvider)
-      .fetchNearby(lat: location.lat, lng: location.lng, radiusM: radiusM);
-  final places = [
-    for (final r in restaurants)
-      NearbyPlace(restaurant: r, distanceM: _roundedDistance(location, r)),
-  ];
-  return places.where((p) => p.distanceM <= radiusM).toList()
-    ..sort((a, b) => a.distanceM.compareTo(b.distanceM));
+      .watchNearby(lat: location.lat, lng: location.lng, radiusM: radiusM);
+  await for (final batch in batches) {
+    final places = [
+      for (final r in batch.restaurants)
+        if (_roundedDistance(location, r) case final d when d <= radiusM)
+          NearbyPlace(restaurant: r, distanceM: d),
+    ]..sort((a, b) => a.distanceM.compareTo(b.distanceM));
+    yield NearbyPlaces(
+      places,
+      loadingMore: !batch.done,
+      complete: batch.complete,
+      error: batch.error,
+    );
+  }
 }, retry: retryNetworkErrors);
 
 /// 식당 상세 화면에 보여줄 식당. 위치를 모르면 거리는 null.
@@ -417,8 +450,13 @@ final placeByIdProvider = FutureProvider.family<PlaceDetail?, String>((
   }
 
   final here = await _requireLocation(ref);
-  // 주변 목록을 먼저 받아야 저장소가 식당을 알고 있다.
-  await ref.watch(nearbyPlacesProvider.future);
+  // 주변 목록을 먼저 받아야 저장소가 식당을 알고 있다. 목록은 여러 번에 나눠 오므로
+  // 묶음마다 다시 계산하지 않고, 이 식당이 목록에 들어올 때만 다시 찾는다.
+  await ref.watch(
+    nearbyPlacesProvider.selectAsync(
+      (n) => n.places.any((p) => p.restaurant.id == id),
+    ),
+  );
   final restaurant = await ref.watch(placeRepositoryProvider).findById(id);
   if (restaurant == null) return null;
   return PlaceDetail(

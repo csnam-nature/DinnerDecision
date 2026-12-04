@@ -100,6 +100,7 @@ void main() {
         'lat': '37.545',
         'lng': '127.056',
         'radius': 1100,
+        'budget': 15,
       });
     });
 
@@ -120,6 +121,12 @@ void main() {
       expect(server.requests, hasLength(3));
       expect(list, hasLength(3));
       expect(repo.lastComplete, isTrue);
+      // 첫 요청만 카카오 호출 수를 줄여 가까운 곳을 빨리 받는다.
+      expect(server.requests.first.queryParameters['budget'], 15);
+      expect(
+        server.requests.skip(1).map((r) => r.queryParameters['budget']),
+        everyElement(isNull),
+      );
 
       final limited = ApiPlaceRepository(
         client: clientFor(FakeServer((_) => {'places': [], 'complete': false})),
@@ -128,6 +135,84 @@ void main() {
       );
       await limited.fetchNearby(lat: 37.5, lng: 127, radiusM: 1000);
       expect(limited.lastComplete, isFalse);
+    });
+
+    test('받을 때마다 지금까지의 전체 목록을 내보내고, 마지막에 done이 된다', () async {
+      var round = 0;
+      final server = FakeServer((_) {
+        round++;
+        return {
+          'places': [
+            for (var i = 0; i < round * 2; i++) place('$i', '음식점 > 한식'),
+          ],
+          'complete': round >= 3,
+        };
+      });
+      final repo = ApiPlaceRepository(
+        client: clientFor(server),
+        mapper: mapper,
+      );
+      final batches = await repo
+          .watchNearby(lat: 37.5, lng: 127, radiusM: 1000)
+          .toList();
+      expect(batches.map((b) => b.restaurants.length), [2, 4, 6]);
+      expect(batches.map((b) => b.done), [false, false, true]);
+      expect(batches.map((b) => b.complete), [false, false, true]);
+      // 첫 묶음을 받은 뒤 두 번째부터는 받은 식당을 상세에서도 찾을 수 있다.
+      expect(await repo.findById('5'), isNotNull);
+    });
+
+    test('정한 횟수를 다 써도 다 못 채우면 done이지만 complete는 아니다', () async {
+      final server = FakeServer(
+        (_) => {
+          'places': [place('1', '음식점 > 한식')],
+          'complete': false,
+        },
+      );
+      final repo = ApiPlaceRepository(
+        client: clientFor(server),
+        mapper: mapper,
+        maxRounds: 2,
+      );
+      final last = await repo
+          .watchNearby(lat: 37.5, lng: 127, radiusM: 1000)
+          .last;
+      expect(server.requests, hasLength(2));
+      expect(last.done, isTrue);
+      expect(last.complete, isFalse);
+    });
+
+    test('첫 묶음을 받은 뒤 이어 받다가 실패하면 받은 만큼과 오류를 함께 준다', () async {
+      var round = 0;
+      final server = FakeServer((r) {
+        round++;
+        if (round == 2) {
+          return DioException.connectionError(
+            requestOptions: r,
+            reason: 'down',
+          );
+        }
+        return {
+          'places': [place('1', '음식점 > 한식')],
+          'complete': false,
+        };
+      });
+      final repo = ApiPlaceRepository(
+        client: clientFor(server),
+        mapper: mapper,
+      );
+      final batches = await repo
+          .watchNearby(lat: 37.5, lng: 127, radiusM: 1000)
+          .toList();
+      expect(batches, hasLength(2));
+      expect(batches.last.restaurants, hasLength(1));
+      expect(batches.last.done, isTrue);
+      expect(batches.last.complete, isFalse);
+      expect(
+        batches.last.error,
+        isA<ApiException>().having((e) => e.isOffline, 'offline', true),
+      );
+      expect(repo.lastComplete, isFalse);
     });
 
     test('서버 오류 코드와 네트워크 오류를 구분한다', () async {
@@ -249,6 +334,50 @@ void main() {
         weatherFromJson(body(precipitation: 'none', sky: 'partly')).summary,
         '⛅ 구름많음 · 9℃',
       );
+      // 미세먼지 (에어코리아)
+      expect(
+        weatherFromJson({...body(), 'dust': 'veryBad'}).dust,
+        DustLevel.veryBad,
+      );
+      expect(
+        weatherFromJson({...body(precipitation: 'none'), 'dust': 'bad'})
+            .summaryWithDust,
+        '☁️ 흐림 · 9℃ · 미세먼지 나쁨',
+      );
+      expect(weatherFromJson({...body(), 'dust': 'unknown'}).dust, isNull);
+      // 미세먼지·초미세먼지 수치와 각각의 등급
+      final withAir = weatherFromJson({
+        ...body(),
+        'dust': 'bad',
+        'dustDetail': {
+          'pm10': 85,
+          'pm10Level': 'bad',
+          'pm25': 30.4,
+          'pm25Level': 'normal',
+          'station': '중구',
+          'measuredAt': '2026-11-19 18:00',
+        },
+      });
+      expect(withAir.air?.pm25, 30);
+      expect(withAir.air?.station, '중구');
+      expect(withAir.dustLine, '미세먼지 나쁨 85㎍/㎥ · 초미세먼지 보통 30㎍/㎥');
+      // 점검 중이라 한쪽 값이 없으면 있는 것만
+      expect(
+        weatherFromJson({
+          ...body(),
+          'dust': 'normal',
+          'dustDetail': {
+            'pm10': null,
+            'pm10Level': null,
+            'pm25': 18,
+            'pm25Level': 'normal',
+          },
+        }).dustLine,
+        '초미세먼지 보통 18㎍/㎥',
+      );
+      // 수치가 없으면 등급만, 미세먼지를 모르면 줄이 없음
+      expect(weatherFromJson({...body(), 'dust': 'good'}).dustLine, '미세먼지 좋음');
+      expect(weatherFromJson(body()).dustLine, isNull);
       // 하늘 상태를 못 받았으면 맑음으로 본다.
       expect(
         weatherFromJson(body(precipitation: 'none', sky: null)).sky,

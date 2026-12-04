@@ -39,7 +39,7 @@ describe('API', () => {
     const html = await response.text();
     expect(html).toContain('개인정보처리방침');
     expect(html).toContain('저장하거나 기록하지 않습니다');
-    expect(html).toContain('naturetec');
+    expect(html).toContain('CHUNSHIK NAM');
     expect(html).not.toContain('[운영자');
   });
 
@@ -60,6 +60,37 @@ describe('API', () => {
       url: expect.any(String),
       distanceM: expect.any(Number),
     });
+  });
+
+  it('/places budget 은 이번 요청의 카카오 호출 수를 줄이고, 다시 부르면 이어서 채운다', async () => {
+    const env = makeEnv();
+    // 식당이 많아 칸이 여러 번 나뉘는 동네.
+    const fake = fakeKakao(scatterPlaces(37.5446, 127.0559, 400, 1500));
+    const path = '/places?lat=37.5446&lng=127.0559&radius=1500';
+
+    const first = await call(`${path}&budget=6`, env, fake.fetchFn);
+    expect(first.status).toBe(200);
+    expect(fake.calls.length).toBeLessThanOrEqual(6);
+    expect(first.body.complete).toBe(false);
+
+    let body = first.body;
+    for (let i = 0; i < 20 && !body.complete; i++) body = (await call(path, env, fake.fetchFn)).body;
+    expect(body.complete).toBe(true);
+    expect(body.places.length).toBeGreaterThan(first.body.places.length);
+
+    // 서버 설정보다 크게 달라고 해도 서버 설정을 넘지 않는다.
+    const capped = fakeKakao(scatterPlaces(37.5446, 127.0559, 400, 1500));
+    await call(`${path}&budget=999`, makeEnv({ KAKAO_CALL_BUDGET: '9' }), capped.fetchFn);
+    expect(capped.calls.length).toBeLessThanOrEqual(9);
+  });
+
+  it('/places budget 이 너무 작거나 숫자가 아니면 400', async () => {
+    const env = makeEnv();
+    const fetchFn = kakao().fetchFn;
+    const base = '/places?lat=37.5446&lng=127.0559&radius=1000';
+    expect((await call(`${base}&budget=2`, env, fetchFn)).status).toBe(400);
+    expect((await call(`${base}&budget=abc`, env, fetchFn)).status).toBe(400);
+    expect((await call(`${base}&budget=3`, env, fetchFn)).status).toBe(200);
   });
 
   it('잘못된 좌표·반경은 400', async () => {
