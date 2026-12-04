@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dinner_decision/app/app.dart';
+import 'package:dinner_decision/app/widgets/restaurant_tile.dart';
 import 'package:dinner_decision/data/api/api_client.dart';
 import 'package:dinner_decision/data/device_files.dart';
 import 'package:dinner_decision/data/local/photo_store.dart';
@@ -104,6 +105,42 @@ void main() {
     );
     expect(find.text('위치 권한 허용하기'), findsNothing);
     expect(find.text('성수 할매순대국'), findsOneWidget);
+  });
+
+  testWidgets('식당이 많으면 가까운 곳부터 먼저 보여주고 나머지를 이어서 보여준다', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: serverMode(
+          MemoryStore(),
+          const StoredData(onboardingDone: true),
+          places: FakePlaceRepository(
+            delay: const Duration(milliseconds: 100),
+            firstBatch: 3,
+          ),
+        ),
+        child: const DinnerDecisionApp(),
+      ),
+    );
+    // 진행 막대가 계속 움직이므로 pumpAndSettle 대신 시간을 조금씩 흘린다.
+    await tester.pump();
+    expect(find.text('주변 식당을 찾는 중이에요…'), findsOneWidget);
+
+    for (var i = 0; i < 10 && find.text('성수 할매순대국').evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    // 첫 묶음: 가까운 3곳을 먼저 보여주고 더 찾는 중이라고 알린다.
+    expect(find.text('가까운 3곳을 먼저 보여드려요 · 더 찾는 중…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(RestaurantTile), findsNWidgets(3));
+
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('먼저 보여드려요'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(RestaurantTile).evaluate().length, greaterThan(3));
   });
 
   testWidgets('기록에 사진을 붙여 저장한다', (tester) async {
@@ -219,11 +256,11 @@ void main() {
 
 class _OfflinePlaces implements PlaceRepository {
   @override
-  Future<List<Restaurant>> fetchNearby({
+  Stream<PlaceBatch> watchNearby({
     required double lat,
     required double lng,
     required int radiusM,
-  }) async => throw const ApiException(ApiException.network, '오프라인');
+  }) => Stream.error(const ApiException(ApiException.network, '오프라인'));
 
   @override
   Future<Restaurant?> findById(String id) async => null;
