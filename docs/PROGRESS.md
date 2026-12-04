@@ -19,7 +19,7 @@
 | 3 | 네이버 지도, 식당 상세, 다른 앱 열기(네이버 지도·카카오·전화) | ✅ | csnam-nature/DinnerDecision#3 |
 | 4 | 기기 DB(drift), 기록·설정 유지, 사진, 백업, 첫 실행 안내 | ✅ (백업 **복원**은 알려진 문제) | csnam-nature/DinnerDecision#3 |
 | 5 | 기상청 날씨(`/weather`), 날씨 없이도 추천 | ✅ (미세먼지는 미룸) | csnam-nature/DinnerDecision#4 |
-| 6 | 안정화·배포: App Check·Crashlytics, 개인정보처리방침, Play 내부 테스트, TestFlight | 다음 | — |
+| 6 | 안정화·배포: App Check·Crashlytics, 개인정보처리방침, Play 내부 테스트, TestFlight | 🔄 진행 중 (6-1~6-4 ✅, 남은 일은 [`RELEASE.md`](./RELEASE.md) 1장) | — |
 
 ### 1.1 만든 것 한눈에
 
@@ -268,7 +268,13 @@ flutter devices
 flutter run --dart-define-from-file=dart_defines.json
 ```
 
-기기가 여러 개면 `-d <기기 ID>`를 붙입니다. 예시 데이터 모드로만 볼 때:
+기기가 여러 개면 `-d <기기 ID>`를 붙입니다. 기기 ID는 `flutter devices` 출력의 **둘째 칸**입니다 (`SM G981N (mobile) • R3CN60EX51H • android-arm64 • Android 13 (API 33)`이면 `R3CN60EX51H`):
+
+```bash
+flutter run -d R3CN60EX51H --dart-define-from-file=dart_defines.json
+```
+
+예시 데이터 모드로만 볼 때:
 
 ```bash
 flutter run
@@ -279,6 +285,59 @@ flutter run
 ```bash
 flutter clean
 ```
+
+### 5.2a Android Studio 실행 버튼(▶)으로 실행
+
+▶ 버튼은 기본으로 `flutter run`만 실행하므로 `dart_defines.json`을 읽지 않습니다. 그대로 누르면 **예시 데이터 모드·그림 지도**로 뜹니다. 실행 설정에 인자를 한 번 넣어 두면 됩니다.
+
+**처음 한 번**
+
+1. **File → Settings → Plugins**에서 **Flutter**와 **Dart** 플러그인을 설치합니다 (설치 후 재시작).
+2. **File → Settings → Languages & Frameworks → Flutter**에서 **Flutter SDK path**를 지정합니다 (예: `C:\flutter`). Dart SDK는 Flutter 안의 것이 자동으로 잡힙니다.
+3. **File → Open**으로 저장소 맨 위가 아니라 **`DinnerDecision\app` 폴더**를 엽니다. `pubspec.yaml`이 있는 폴더를 열어야 Flutter 프로젝트로 인식됩니다.
+   - 위쪽에 `Pub get` 안내가 뜨면 누릅니다 (`flutter pub get`과 같음).
+4. `app\dart_defines.json`이 있는지 확인합니다 (5.1).
+
+**실행 설정 만들기**
+
+1. 메뉴 **Run → Edit Configurations...**
+2. 왼쪽에 `main.dart`(Flutter)가 있으면 고르고, 없으면 **+ → Flutter**로 새로 만듭니다.
+3. 다음과 같이 넣습니다.
+
+| 칸 | 값 |
+|---|---|
+| Name | `main.dart (서버)` |
+| Dart entrypoint | `...\DinnerDecision\app\lib\main.dart` |
+| Additional run args | `--dart-define-from-file=dart_defines.json` |
+
+4. (선택) 아래 **Store as project file**을 켜면 설정이 `app\.run\` 폴더에 파일로 저장되어 PC를 바꿔도 다시 만들 필요가 없습니다.
+5. **OK**
+
+**실행**
+
+1. 위쪽 도구 막대의 기기 목록에서 **SM G981N (mobile)**을 고릅니다 (휴대폰은 USB 디버깅 허용). 에뮬레이터는 같은 목록의 **Device Manager**에서 켭니다.
+2. 실행 설정 목록에서 `main.dart (서버)`를 고릅니다.
+3. **▶ Run**(`Shift+F10`) 또는 **🐞 Debug**(`Shift+F9`). 중단점(breakpoint)을 쓰려면 Debug로 실행합니다.
+4. 코드를 고치고 저장하면 **핫 리로드**가 됩니다. 앱 시작 부분(`main.dart`, provider 초기화)을 고쳤으면 **핫 리스타트**(⚡ 옆 🔄 버튼), `pubspec.yaml`·`android` 폴더·네이티브 설정을 고쳤으면 ■ 멈춘 뒤 ▶로 다시 실행합니다.
+5. 실행 로그(`[시작] ...`)는 아래 **Run** 창(디버그 실행이면 **Debug → Console**)에 나옵니다.
+
+**확인 방법**: 서버 모드로 떴으면 주변 목록에 실제 식당과 동 이름이 나옵니다. 설정 화면에 `지금은 예시 데이터로 동작해요`가 보이면 인자가 안 들어간 것이니 Additional run args를 다시 확인합니다.
+
+**(선택) 출시 모드로 실행해 보기**: 위 설정을 **Copy Configuration**(📄 아이콘)으로 복사해 이름을 `main.dart (release)`로 바꾸고 Additional run args에 `--release --dart-define-from-file=dart_defines.release.json`을 넣습니다.
+- `key.properties`가 있으면 업로드 키로 서명되므로, 휴대폰에 디버그로 설치한 앱이 있으면 **서명이 달라 설치가 실패**합니다. 먼저 앱을 지우세요 (기록이 지워지니 필요하면 백업부터).
+- 출시 빌드에는 디버그 토큰이 없으므로, Play에서 설치하기 전에는 서버가 App Check를 `enforce`로 검사하면 요청이 막힙니다 (`monitor`에서는 됨).
+
+> ⚠️ Play에 올릴 **AAB는 Android Studio 메뉴(Build → Flutter → Build App Bundle)로 만들지 않습니다.** 이 메뉴는 `--dart-define-from-file`을 넣지 않아 예시 데이터 모드 앱이 만들어집니다. 터미널에서 [`RELEASE.md`](./RELEASE.md) 3장 명령으로 만듭니다. Android Studio 안의 터미널(`Alt+F12`)을 써도 됩니다.
+
+**자주 겪는 문제**
+
+| 증상 | 해결 |
+|---|---|
+| 기기 목록에 `<no devices>` | 휴대폰 USB 디버깅 허용 창 확인, 케이블을 데이터용으로 교체, 터미널에서 `flutter devices`로 보이는지 확인 |
+| ▶ 버튼이 회색 / `Dart SDK is not configured` | Settings → Languages & Frameworks → Flutter의 SDK 경로 지정 후 `Pub get` |
+| 실행 설정 종류에 Flutter가 없음 | Flutter 플러그인 설치, `app` 폴더를 열었는지 확인 |
+| 예시 데이터로 뜸 | Additional run args 누락, 또는 `app\dart_defines.json` 없음 |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | 서명이 다른 같은 앱이 설치되어 있음 (Play 설치본·release 설치본). 휴대폰에서 앱을 지우고 다시 실행 |
 
 ### 5.3 검사
 
