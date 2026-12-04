@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application
-        android:label="오늘 저녁 뭐 먹지"
+        android:label="여기서 뭐 먹지"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -81,7 +81,8 @@ flutter build appbundle --release --dart-define-from-file=dart_defines.release.j
 
 | 항목 | 값 |
 |---|---|
-| 앱 이름 | 오늘 저녁 뭐 먹지 |
+| 앱 이름 (스토어 제목, 30자 이내) | 여기서 뭐 먹지 - 식당 추천·식사 기록 |
+| 홈 화면 아이콘 이름 | 여기서 뭐 먹지 (`AndroidManifest.xml`의 `android:label`) |
 | 기본 언어 | 한국어 (ko-KR) |
 | 앱/게임 | 앱 · 무료 |
 | 카테고리 | 식음료 |
@@ -99,7 +100,7 @@ flutter build appbundle --release --dart-define-from-file=dart_defines.release.j
 **자세한 설명**
 
 ```
-"오늘 저녁 뭐 먹지?" 매일 하는 고민을 버튼 하나로 끝내세요.
+"여기서 뭐 먹지?" 매일 하는 고민을 버튼 하나로 끝내세요.
 
 ■ 주변 1km 맛집을 한눈에
 지금 있는 곳 주변 음식점을 한식·중식·일식·양식으로 나눠 가까운 순으로 보여줘요. 지도로도 볼 수 있어요.
@@ -185,7 +186,7 @@ adb exec-out screencap -p > screenshot1.png
 
 ### 6.1 앱 만들기
 1. [Play Console](https://play.google.com/console) → **앱 만들기**
-   - 앱 이름: `오늘 저녁 뭐 먹지`, 기본 언어: 한국어, 앱, 무료
+   - 앱 이름: `여기서 뭐 먹지 - 식당 추천·식사 기록`, 기본 언어: 한국어, 앱, 무료
    - 개발자 프로그램 정책·미국 수출 법규 동의
 2. 대시보드의 **앱 설정** 항목을 차례로 채웁니다. 답은 이 문서 4·5장에 있습니다.
    - 개인정보처리방침: `https://dinner-api.<계정>.workers.dev/privacy`

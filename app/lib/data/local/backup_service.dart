@@ -53,7 +53,7 @@ class BackupService {
     final files = _ref.read(deviceFilesProvider);
     final path = p.join((await files.tempDir()).path, Backup.fileName(now));
     await File(path).writeAsBytes(bytes, flush: true);
-    await files.share(path, subject: '오늘 저녁 뭐 먹지 백업');
+    await files.share(path, subject: '여기서 뭐 먹지 백업');
     return path;
   }
 
