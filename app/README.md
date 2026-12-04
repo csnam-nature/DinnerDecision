@@ -1,4 +1,4 @@
-# 오늘 저녁 뭐 먹지 — Flutter 앱
+# 여기서 뭐 먹지 — Flutter 앱
 
 현재 위치 주변 식당을 날씨와 방문 기록으로 추천하는 앱입니다.
 계획은 [`docs/PLAN.md`](../docs/PLAN.md), 화면 설계는 [`docs/UI_PLAN.md`](../docs/UI_PLAN.md)에 있습니다.

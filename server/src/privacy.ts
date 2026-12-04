@@ -12,7 +12,7 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>개인정보처리방침 · 오늘 저녁 뭐 먹지</title>
+<title>개인정보처리방침 · 여기서 뭐 먹지</title>
 <style>
   body { font-family: -apple-system, 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
          max-width: 720px; margin: 0 auto; padding: 24px 20px 64px; line-height: 1.7; color: #212529; }
@@ -26,9 +26,9 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 </head>
 <body>
 <h1>개인정보처리방침</h1>
-<p class="muted">오늘 저녁 뭐 먹지 · 시행일 ${PRIVACY_VERSION}</p>
+<p class="muted">여기서 뭐 먹지 · 시행일 ${PRIVACY_VERSION}</p>
 
-<p>${OPERATOR}(이하 "운영자")는 「오늘 저녁 뭐 먹지」 앱(이하 "앱")을 이용하는 분의 개인정보를 소중히 다룹니다.
+<p>${OPERATOR}(이하 "운영자")는 「여기서 뭐 먹지」 앱(이하 "앱")을 이용하는 분의 개인정보를 소중히 다룹니다.
 앱은 <strong>회원가입이 없고</strong>, 식사 기록과 사진은 <strong>이용자의 휴대폰에만</strong> 저장합니다.</p>
 
 <h2>1. 처리하는 정보와 목적</h2>

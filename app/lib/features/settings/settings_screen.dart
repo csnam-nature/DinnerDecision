@@ -165,7 +165,7 @@ class SettingsScreen extends ConsumerWidget {
             title: '오픈소스 라이선스',
             onTap: () => showLicensePage(
               context: context,
-              applicationName: '오늘 저녁 뭐 먹지',
+              applicationName: '여기서 뭐 먹지',
             ),
           ),
           Padding(

@@ -1,4 +1,6 @@
-# 오늘 저녁 뭐 먹지 (DinnerDecision) — 개발 계획서
+# 여기서 뭐 먹지 (DinnerDecision) — 개발 계획서
+
+> 앱 이름: 2026-12-04 「오늘 저녁 뭐 먹지」 → 「여기서 뭐 먹지」
 
 > 버전 1.0 · 작성일 2026-11-23 · 상태: 6단계(안정화·배포) 진행 중 — Crashlytics·App Check 코드 반영
 > UI 상세 설계는 [`UI_PLAN.md`](./UI_PLAN.md) 참고
