@@ -18,7 +18,7 @@
 | 2 | 서버(Cloudflare Workers) + 주변 목록, GPS, 카카오 분류 보정 | ✅ | csnam-nature/DinnerDecision#2 |
 | 3 | 네이버 지도, 식당 상세, 다른 앱 열기(네이버 지도·카카오·전화) | ✅ | csnam-nature/DinnerDecision#3 |
 | 4 | 기기 DB(drift), 기록·설정 유지, 사진, 백업, 첫 실행 안내 | ✅ (백업 **복원**은 알려진 문제) | csnam-nature/DinnerDecision#3 |
-| 5 | 기상청 날씨(`/weather`), 날씨 없이도 추천 | ✅ (미세먼지는 미룸) | csnam-nature/DinnerDecision#4 |
+| 5 | 기상청 날씨(`/weather`), 날씨 없이도 추천 | ✅ (미세먼지는 2026-11-23 에어코리아로 추가, 12-04 `main` 작업 브랜치에 합침) | csnam-nature/DinnerDecision#4 |
 | 6 | 안정화·배포: App Check·Crashlytics, 개인정보처리방침, Play 내부 테스트, TestFlight | 🔄 진행 중 (6-1~6-4 ✅, 남은 일은 [`RELEASE.md`](./RELEASE.md) 1장) | — |
 
 ### 1.1 만든 것 한눈에
