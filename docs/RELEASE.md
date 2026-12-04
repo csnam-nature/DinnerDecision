@@ -243,6 +243,8 @@ Android Studio에서는 **Logcat** 창 왼쪽의 📷 버튼(또는 Running Devi
 1. [Play Console](https://play.google.com/console) → **앱 만들기**
    - 앱 이름: `오늘 저녁 뭐 먹지`, 기본 언어: 한국어, 앱, 무료
    - 개발자 프로그램 정책·미국 수출 법규 동의
+   - 패키지 이름을 묻는 칸이 있으면 **`kr.naturetec.dinnerdecision`**을 그대로 넣습니다. 칸이 없으면 첫 AAB의 `applicationId`가 패키지 이름이 됩니다.
+   - ⚠️ 한 번 정해지면 바꿀 수 없습니다. 다른 이름(예: `kr.csnam.restaurantdecision`)으로 묶인 앱에 올리면 `APK 또는 Android App Bundle의 패키지 이름에는 ...이(가) 있어야 합니다` 오류가 납니다. 그때는 앱을 새로 만들고, 잘못 만든 초안 앱은 지웁니다. 앱 코드의 패키지 이름은 네이버 지도·Firebase·iOS에 등록되어 있어 바꾸지 않습니다.
 2. 대시보드의 **앱 설정** 항목을 차례로 채웁니다. 답은 이 문서 4·5장에 있습니다.
    - 개인정보처리방침: `https://dinner-api.<계정>.workers.dev/privacy`
    - 앱 액세스 권한: 모든 기능 이용 가능(로그인 없음)
