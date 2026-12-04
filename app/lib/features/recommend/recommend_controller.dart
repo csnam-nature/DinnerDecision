@@ -96,7 +96,8 @@ class RecommendController extends Notifier<RecommendState> {
       skippedIds: skipped,
     );
     try {
-      final places = await ref.read(nearbyPlacesProvider.future);
+      // 주변 목록을 아직 이어 받는 중이면 지금까지 받은 가까운 곳들로 추천한다.
+      final places = (await ref.read(nearbyPlacesProvider.future)).places;
       final weather = await ref.read(weatherProvider.future);
       if (animate) {
         await Future<void>.delayed(const Duration(milliseconds: 850));

@@ -100,6 +100,7 @@ void main() {
         'lat': '37.545',
         'lng': '127.056',
         'radius': 1100,
+        'budget': 15,
       });
     });
 
@@ -120,6 +121,12 @@ void main() {
       expect(server.requests, hasLength(3));
       expect(list, hasLength(3));
       expect(repo.lastComplete, isTrue);
+      // 첫 요청만 카카오 호출 수를 줄여 가까운 곳을 빨리 받는다.
+      expect(server.requests.first.queryParameters['budget'], 15);
+      expect(
+        server.requests.skip(1).map((r) => r.queryParameters['budget']),
+        everyElement(isNull),
+      );
 
       final limited = ApiPlaceRepository(
         client: clientFor(FakeServer((_) => {'places': [], 'complete': false})),
@@ -128,6 +135,84 @@ void main() {
       );
       await limited.fetchNearby(lat: 37.5, lng: 127, radiusM: 1000);
       expect(limited.lastComplete, isFalse);
+    });
+
+    test('받을 때마다 지금까지의 전체 목록을 내보내고, 마지막에 done이 된다', () async {
+      var round = 0;
+      final server = FakeServer((_) {
+        round++;
+        return {
+          'places': [
+            for (var i = 0; i < round * 2; i++) place('$i', '음식점 > 한식'),
+          ],
+          'complete': round >= 3,
+        };
+      });
+      final repo = ApiPlaceRepository(
+        client: clientFor(server),
+        mapper: mapper,
+      );
+      final batches = await repo
+          .watchNearby(lat: 37.5, lng: 127, radiusM: 1000)
+          .toList();
+      expect(batches.map((b) => b.restaurants.length), [2, 4, 6]);
+      expect(batches.map((b) => b.done), [false, false, true]);
+      expect(batches.map((b) => b.complete), [false, false, true]);
+      // 첫 묶음을 받은 뒤 두 번째부터는 받은 식당을 상세에서도 찾을 수 있다.
+      expect(await repo.findById('5'), isNotNull);
+    });
+
+    test('정한 횟수를 다 써도 다 못 채우면 done이지만 complete는 아니다', () async {
+      final server = FakeServer(
+        (_) => {
+          'places': [place('1', '음식점 > 한식')],
+          'complete': false,
+        },
+      );
+      final repo = ApiPlaceRepository(
+        client: clientFor(server),
+        mapper: mapper,
+        maxRounds: 2,
+      );
+      final last = await repo
+          .watchNearby(lat: 37.5, lng: 127, radiusM: 1000)
+          .last;
+      expect(server.requests, hasLength(2));
+      expect(last.done, isTrue);
+      expect(last.complete, isFalse);
+    });
+
+    test('첫 묶음을 받은 뒤 이어 받다가 실패하면 받은 만큼과 오류를 함께 준다', () async {
+      var round = 0;
+      final server = FakeServer((r) {
+        round++;
+        if (round == 2) {
+          return DioException.connectionError(
+            requestOptions: r,
+            reason: 'down',
+          );
+        }
+        return {
+          'places': [place('1', '음식점 > 한식')],
+          'complete': false,
+        };
+      });
+      final repo = ApiPlaceRepository(
+        client: clientFor(server),
+        mapper: mapper,
+      );
+      final batches = await repo
+          .watchNearby(lat: 37.5, lng: 127, radiusM: 1000)
+          .toList();
+      expect(batches, hasLength(2));
+      expect(batches.last.restaurants, hasLength(1));
+      expect(batches.last.done, isTrue);
+      expect(batches.last.complete, isFalse);
+      expect(
+        batches.last.error,
+        isA<ApiException>().having((e) => e.isOffline, 'offline', true),
+      );
+      expect(repo.lastComplete, isFalse);
     });
 
     test('서버 오류 코드와 네트워크 오류를 구분한다', () async {

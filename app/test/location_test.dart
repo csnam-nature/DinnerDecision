@@ -98,9 +98,9 @@ void main() {
       container.listen(nearbyPlacesProvider, (_, _) {});
 
       expect(container.read(locationStateProvider).locating, isTrue);
-      final places = await container.read(nearbyPlacesProvider.future);
+      final nearby = await container.read(nearbyPlacesProvider.future);
       expect(container.read(locationProvider), sampleLocations.first);
-      expect(places, isNotEmpty);
+      expect(nearby.places, isNotEmpty);
     });
 
     test('GPS가 실패하면 주변 목록이 위치 오류가 된다', () async {
@@ -144,7 +144,10 @@ void main() {
 
       container.read(locationStateProvider.notifier).select(sampleLocations[2]);
       expect(container.read(locationStateProvider).failure, isNull);
-      expect(await container.read(nearbyPlacesProvider.future), isNotEmpty);
+      expect(
+        (await container.read(nearbyPlacesProvider.future)).places,
+        isNotEmpty,
+      );
     });
   });
 

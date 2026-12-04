@@ -76,8 +76,9 @@ final shownPlacesProvider = Provider<AsyncValue<List<NearbyPlace>>>((ref) {
   return ref
       .watch(nearbyPlacesProvider)
       .whenData(
-        (all) =>
-            all.where((p) => !excluded.containsKey(p.restaurant.id)).toList(),
+        (all) => all.places
+            .where((p) => !excluded.containsKey(p.restaurant.id))
+            .toList(),
       );
 });
 

@@ -74,6 +74,7 @@ class NearbyScreen extends ConsumerWidget {
             child: Text(weatherLine(weather), style: context.text.bodySmall),
           ),
           const _CuisineFilterBar(),
+          const _LoadStatus(),
           if (!view.mapMode) const _ListTools(),
           Expanded(
             child: view.mapMode ? const NearbyMap() : const _NearbyList(),
@@ -125,6 +126,102 @@ class _CuisineFilterBar extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// 주변 식당을 불러온 정도. 식당이 많은 동네는 가까운 곳부터 먼저 보여주고
+/// 나머지를 이어 받으므로, 그동안 몇 곳을 찾았는지와 진행 막대를 보여준다.
+class _LoadStatus extends ConsumerWidget {
+  const _LoadStatus();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(nearbyPlacesProvider);
+    final data = async.value;
+    void reload() => ref.invalidate(nearbyPlacesProvider);
+
+    Widget? child;
+    if (data == null) {
+      // 오류는 목록 자리에서 안내한다.
+      if (!async.hasError) {
+        child = const _StatusLine(text: '주변 식당을 찾는 중이에요…', busy: true);
+      }
+    } else if (async.isLoading) {
+      child = const _StatusLine(text: '다시 불러오는 중이에요…', busy: true);
+    } else if (data.loadingMore) {
+      child = _StatusLine(
+        text: '가까운 ${data.places.length}곳을 먼저 보여드려요 · 더 찾는 중…',
+        busy: true,
+      );
+    } else if (data.error != null) {
+      child = _StatusLine(
+        text: '${data.places.length}곳까지 불러왔어요 · 나머지는 못 불러왔어요',
+        actionLabel: '다시 시도',
+        onAction: reload,
+      );
+    } else if (!data.complete) {
+      child = _StatusLine(
+        text: '식당이 많아 가까운 ${data.places.length}곳만 보여요',
+        actionLabel: '더 불러오기',
+        onAction: reload,
+      );
+    }
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      alignment: Alignment.topCenter,
+      child: child ?? const SizedBox(width: double.infinity),
+    );
+  }
+}
+
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({
+    required this.text,
+    this.busy = false,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String text;
+  final bool busy;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final action = actionLabel;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            Gap.lg,
+            0,
+            action == null ? Gap.lg : Gap.xs,
+            action == null ? Gap.xs : 0,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  text,
+                  style: context.text.bodySmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (action != null)
+                TextButton(onPressed: onAction, child: Text(action)),
+            ],
+          ),
+        ),
+        if (busy)
+          const LinearProgressIndicator(
+            minHeight: 2,
+            semanticsLabel: '주변 식당 불러오는 중',
+          ),
+      ],
     );
   }
 }
@@ -190,6 +287,9 @@ class _NearbyList extends ConsumerWidget {
     final radiusM = ref.watch(settingsProvider.select((s) => s.radiusM));
     final cuisine = ref.watch(nearbyViewProvider.select((v) => v.cuisine));
     final sample = ref.watch(usesSampleDataProvider);
+    final loadingMore = ref.watch(
+      nearbyPlacesProvider.select((a) => a.value?.loadingMore ?? false),
+    );
 
     return list.when(
       loading: () => const ListSkeleton(),
@@ -198,6 +298,8 @@ class _NearbyList extends ConsumerWidget {
         onRetry: () => ref.invalidate(nearbyPlacesProvider),
       ),
       data: (places) {
+        // 가까운 곳에 맞는 식당이 없어도 이어 받는 중이면 더 기다린다.
+        if (places.isEmpty && loadingMore) return const ListSkeleton();
         if (places.isEmpty) {
           final what = cuisine == null ? '식당' : '${cuisine.label} 식당';
           return StateView(
@@ -223,11 +325,37 @@ class _NearbyList extends ConsumerWidget {
               if (index == places.length) {
                 return Padding(
                   padding: const EdgeInsets.all(Gap.lg),
-                  child: Text(
-                    sample
-                        ? '줄을 왼쪽으로 밀면 숨길 수 있어요 · 지금은 예시 데이터예요'
-                        : '줄을 왼쪽으로 밀면 숨길 수 있어요 · 장소 정보: 카카오',
-                    style: context.text.labelSmall,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // 가까운 곳부터 보여주는 중이면 목록 끝에서 더 찾고 있다고 알린다.
+                      if (loadingMore)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: Gap.md),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const SizedBox.square(
+                                dimension: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                              const SizedBox(width: Gap.sm),
+                              Text(
+                                '더 먼 식당을 찾는 중이에요',
+                                style: context.text.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      Text(
+                        sample
+                            ? '줄을 왼쪽으로 밀면 숨길 수 있어요 · 지금은 예시 데이터예요'
+                            : '줄을 왼쪽으로 밀면 숨길 수 있어요 · 장소 정보: 카카오',
+                        style: context.text.labelSmall,
+                      ),
+                    ],
                   ),
                 );
               }

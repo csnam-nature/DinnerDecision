@@ -444,7 +444,7 @@ class _RestaurantSuggestions extends ConsumerWidget {
     final q = query.trim();
     if (q.isEmpty) return const SizedBox.shrink();
     final matches =
-        (ref.watch(nearbyPlacesProvider).value ?? const <NearbyPlace>[])
+        (ref.watch(nearbyPlacesProvider).value?.places ?? const <NearbyPlace>[])
             .where((p) => p.restaurant.name.contains(q))
             .take(5)
             .toList();
