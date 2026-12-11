@@ -139,8 +139,12 @@ class NativeListAd extends StatelessWidget {
   /// 광고를 받았을 때만 위아래에 구분선을 그린다 (목록 안에 넣을 때).
   final bool divided;
 
-  /// 작은 템플릿 높이. 글자 크기를 키운 휴대폰도 잘리지 않게 넉넉히.
-  static const double height = 116;
+  /// 작은 템플릿 높이. 실기기(SM G981N, 기본 글자 크기)에서 내용이 약 75라 80으로 잡고,
+  /// 휴대폰 글자 크기를 키우면 글자 줄이 커지는 만큼 늘린다 (아이콘은 글자 크기와 무관).
+  static double heightFor(TextScaler scaler) {
+    final scale = scaler.scale(1).clamp(1.0, 2.0);
+    return 80 + 40 * (scale - 1);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -236,7 +240,7 @@ class _NativeAdState extends State<_NativeAd>
         children: [
           const _AdLabel(),
           SizedBox(
-            height: NativeListAd.height,
+            height: NativeListAd.heightFor(MediaQuery.textScalerOf(context)),
             child: AdWidget(ad: ad),
           ),
         ],

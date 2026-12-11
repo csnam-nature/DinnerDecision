@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dinner_decision/app/ads/ad_widgets.dart';
 import 'package:dinner_decision/app/ads/ads.dart';
 import 'package:dinner_decision/app/app.dart';
 import 'package:dinner_decision/data/providers.dart';
@@ -84,6 +85,15 @@ void main() {
       final file = File('${temp.path}/ads_state.json')..writeAsStringSync('{');
       expect(await InterstitialCap(file).shownToday(), isFalse);
     });
+  });
+
+  test('네이티브 광고 높이는 기본 80, 글자 크기를 키우면 늘어난다', () {
+    expect(NativeListAd.heightFor(TextScaler.noScaling), 80);
+    expect(NativeListAd.heightFor(const TextScaler.linear(1.5)), 100);
+    // 아주 크게 키워도 끝없이 커지지 않는다.
+    expect(NativeListAd.heightFor(const TextScaler.linear(3)), 120);
+    // 작게 줄여도 80 아래로는 줄이지 않는다.
+    expect(NativeListAd.heightFor(const TextScaler.linear(0.85)), 80);
   });
 
   test('광고 단위 ID를 넣지 않고 빌드하면 테스트 광고를 쓴다', () {
