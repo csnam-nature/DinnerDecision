@@ -1,4 +1,5 @@
-// 빌드 스크립트 안에서 `java`는 Gradle의 java 설정을 가리키므로 java.util.Properties는 import로 가져온다.
+// 빌드 스크립트 안에서 `java`는 Gradle의 java 설정을 가리키므로 java.util의 클래스(Properties, Base64)는 import로 가져온다.
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -24,7 +25,7 @@ val dartDefines: Map<String, String> =
     (project.findProperty("dart-defines") as String?)
         ?.split(",")
         ?.mapNotNull { encoded ->
-            runCatching { String(java.util.Base64.getDecoder().decode(encoded), Charsets.UTF_8) }.getOrNull()
+            runCatching { String(Base64.getDecoder().decode(encoded), Charsets.UTF_8) }.getOrNull()
         }?.mapNotNull { entry ->
             entry.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] }
         }?.toMap()
