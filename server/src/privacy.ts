@@ -19,7 +19,10 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
   h1 { font-size: 1.5rem; margin-bottom: 4px; }
   h2 { font-size: 1.1rem; margin-top: 2em; border-bottom: 1px solid #e9ecef; padding-bottom: 4px; }
   table { border-collapse: collapse; width: 100%; font-size: .95rem; }
-  th, td { border: 1px solid #dee2e6; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th, td { border: 1px solid #dee2e6; padding: 6px 8px; text-align: left; vertical-align: top;
+           word-break: keep-all; overflow-wrap: break-word; }
+  /* 휴대폰 폭에서 첫 칸이 한 글자씩 세로로 쪼개지지 않게 */
+  th:first-child, td:first-child { min-width: 5.5em; }
   th { background: #f8f9fa; }
   .muted { color: #6c757d; font-size: .9rem; }
 </style>
@@ -30,7 +33,7 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 
 <p>${OPERATOR}(이하 "운영자")는 「여기서 뭐 먹지」 앱(이하 "앱")을 이용하는 분의 개인정보를 소중히 다룹니다.
 앱은 <strong>회원가입이 없고</strong>, 식사 기록과 사진은 <strong>이용자의 휴대폰에만</strong> 저장합니다.
-앱에는 Google AdMob 광고가 나옵니다(6장).</p>
+Android 앱에는 Google AdMob 광고가 나옵니다(6장). iOS 앱은 지금 광고가 없습니다.</p>
 
 <h2>1. 처리하는 정보와 목적</h2>
 <table>
@@ -54,10 +57,12 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 <ul>
 <li><strong>위치(앱 사용 중):</strong> 주변 음식점 찾기. 허용하지 않아도 위치를 직접 검색해 쓸 수 있습니다.</li>
 <li><strong>카메라·사진:</strong> 식사 기록에 사진을 붙일 때만. 사진은 휴대폰에만 저장합니다.</li>
+<li><strong>광고 ID (Android):</strong> 광고를 보여 주기 위해 앱 안의 Google 광고 SDK가 읽습니다. 따로 허용을 묻지 않는 권한이며, 휴대폰 설정에서 삭제할 수 있습니다(6장).</li>
 </ul>
 
 <h2>3. 외부 서비스와 처리 위탁</h2>
-<p>운영자는 개인정보를 판매하지 않습니다. 위치·식사 기록·사진은 광고에 쓰지 않고 광고 회사에 보내지 않습니다.
+<p>운영자는 개인정보를 판매하지 않습니다. 휴대폰 GPS로 얻은 위치, 식사 기록, 사진은 광고 요청에 넣지 않으며 광고 회사에 보내지 않습니다.
+(다만 Google은 광고를 보여 줄 때 IP 주소로 대략적인 지역을 추정할 수 있습니다. 6장)
 앱을 운영하기 위해 아래 서비스를 이용합니다.</p>
 <table>
 <tr><th>서비스</th><th>하는 일</th><th>전달되는 정보</th></tr>
@@ -77,6 +82,7 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 <h2>5. 보관과 파기</h2>
 <ul>
 <li>휴대폰의 기록·사진: 이용자가 지우거나 앱을 삭제하면 지워집니다.</li>
+<li>휴대폰의 광고 표시 날짜: 식사 기록 뒤 광고를 하루 한 번만 보여 주려고 마지막으로 보여 준 날짜 하나만 휴대폰에 둡니다. 운영자에게 전송되지 않고 앱을 삭제하면 지워집니다.</li>
 <li>서버의 음식점·날씨·측정소 캐시: 개인정보가 아닌, 위치와 무관한 지역 칸 단위의 공개 정보입니다. 음식점 24시간, 날씨·미세먼지 20분, 가까운 측정소 30일이 지나면 쓰지 않고 하루 한 번 지웁니다.</li>
 <li>호출 제한 기록: 하루 안에 지웁니다.</li>
 </ul>
@@ -85,13 +91,16 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 <p>앱은 무료로 운영하기 위해 일부 화면(주변 목록 사이, 식당 상세 아래, 식사 기록 저장 뒤 하루 한 번)에 Google AdMob 광고를 보여 줍니다.</p>
 <table>
 <tr><th>항목</th><th>내용</th></tr>
-<tr><td>수집하는 행태정보</td><td>광고 식별자(광고 ID), 앱을 쓰며 광고를 보고 누른 기록, IP 주소, 기기 모델·OS·앱 정보</td></tr>
+<tr><td>수집하는 행태정보</td><td>광고 식별자(광고 ID), 앱을 쓰며 광고를 보고 누른 기록, IP 주소와 이를 바탕으로 추정한 대략적인 지역, 기기 모델·OS·앱 정보</td></tr>
 <tr><td>수집 방법</td><td>앱을 쓰는 동안 앱 안의 Google 모바일 광고 SDK가 자동으로 수집해 Google로 보냅니다.</td></tr>
 <tr><td>목적</td><td>광고 보여주기, 이용자 관심사에 맞춘 광고, 광고 노출·성과 측정, 부정 클릭 방지</td></tr>
 <tr><td>보유·이용 기간</td><td>Google의 보유 정책을 따릅니다. 운영자는 행태정보를 받거나 저장하지 않습니다.</td></tr>
 <tr><td>행태정보를 직접 수집·처리하는 사업자</td><td>Google LLC (온라인 맞춤형 광고 사업자). 운영자는 앱 안에서 Google이 행태정보를 수집·처리하도록 허용합니다.</td></tr>
-<tr><td>맞춤형 광고 거부</td><td>휴대폰 <strong>설정 › Google › 광고 › 광고 ID 삭제</strong>(또는 휴대폰에 따라 설정 › 개인정보 보호 › 광고)에서 광고 ID를 지우거나 맞춤 광고를 끌 수 있습니다. 거부해도 광고는 나오지만 관심사에 맞춰지지 않습니다.
-유럽 등 동의가 필요한 지역에서는 처음 실행할 때 동의를 묻고, 앱 설정 › 광고 개인정보 설정에서 바꿀 수 있습니다.</td></tr>
+<tr><td>맞춤형 광고 거부</td><td>휴대폰 <strong>설정 › Google › 모든 서비스 › 광고 › 광고 ID 삭제</strong>를 누르면 광고 ID가 지워져 맞춤형 광고에 쓰이지 않습니다
+(휴대폰에 따라 설정 › Google › 광고, 또는 설정 › 개인정보 보호 › 광고).
+Google 계정으로 로그인해 쓰는 경우 <a href="https://myadcenter.google.com">내 광고 센터(myadcenter.google.com)</a>에서 맞춤 광고를 끌 수도 있습니다.
+거부해도 광고는 나오지만 관심사에 맞춰지지 않습니다.
+유럽 등 동의가 필요한 지역에서는 앱을 실행할 때 동의를 묻고, 앱의 설정 › 정보 › 광고 개인정보 설정에서 바꿀 수 있습니다.</td></tr>
 </table>
 <p class="muted">Google의 광고 데이터 처리: <a href="https://policies.google.com/technologies/ads">policies.google.com/technologies/ads</a>
 · 행태정보 관련 문의는 아래 10장 연락처로 해 주세요.</p>
