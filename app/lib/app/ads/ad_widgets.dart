@@ -170,14 +170,26 @@ class _NativeAdState extends State<_NativeAd>
   NativeAd? _ad;
   bool _loaded = false;
 
+  /// 광고를 요청할 때의 테마. 템플릿 색은 받을 때 정해지므로, 테마가 바뀌면 그 색으로 다시 받는다.
+  /// 받기에 실패하면 같은 테마에서는 다시 요청하지 않는다.
+  Brightness? _requestedFor;
+
   @override
   bool get wantKeepAlive => true;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_ad != null) return;
-    // 템플릿 색은 받을 때 정해진다. 지금 테마(밝은·다크)에 맞춘다.
+    final brightness = Theme.of(context).brightness;
+    if (brightness == _requestedFor) return;
+    _requestedFor = brightness;
+    _ad?.dispose();
+    _ad = null;
+    _loaded = false;
+    _load();
+  }
+
+  void _load() {
     final scheme = context.scheme;
     final colors = context.colors;
     final ad = NativeAd(
@@ -208,13 +220,14 @@ class _NativeAdState extends State<_NativeAd>
         ),
       ),
       listener: NativeAdListener(
-        onAdLoaded: (_) {
-          if (mounted) setState(() => _loaded = true);
+        // 테마가 바뀌어 버린 예전 광고의 늦은 응답은 무시한다.
+        onAdLoaded: (ad) {
+          if (mounted && identical(ad, _ad)) setState(() => _loaded = true);
         },
         onAdFailedToLoad: (ad, error) {
           debugPrint('[광고] 네이티브 받기 실패: ${error.code} ${error.message}');
           ad.dispose();
-          if (mounted) setState(() => _ad = null);
+          if (mounted && identical(ad, _ad)) setState(() => _ad = null);
         },
       ),
     );
