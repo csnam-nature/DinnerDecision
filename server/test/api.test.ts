@@ -48,8 +48,13 @@ describe('API', () => {
     const html = await response.text();
     expect(html).toContain('Google AdMob');
     expect(html).toContain('행태정보');
-    expect(html).toContain('광고 ID 삭제');
-    expect(html).not.toContain('광고에 쓰지 않습니다. 앱을');
+    expect(html).toContain('모든 서비스 › 광고 › 광고 ID 삭제');
+    expect(html).toContain('Android 앱에는 Google AdMob 광고가');
+    // 광고 SDK가 IP로 대략적인 지역을 추정하므로 "위치를 보내지 않는다"고 넓게 쓰지 않는다 (Play 데이터 보안과 일치).
+    expect(html).toContain('IP 주소로 대략적인 지역');
+    expect(html).not.toContain('위치·식사 기록·사진은 광고에 쓰지 않고');
+    // Android 12 이후에는 '맞춤 광고 끄기' 스위치가 없다.
+    expect(html).not.toContain('맞춤 광고를 끌 수 있습니다. 거부해도');
   });
 
   it('/app-ads.txt 는 게시자 ID가 있을 때만 앱 인증 없이 열린다', async () => {
