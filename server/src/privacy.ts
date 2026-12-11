@@ -3,7 +3,7 @@
  * 앱이 실제로 하는 일과 맞아야 한다. 동작을 바꾸면 이 내용도 같이 고친다.
  *
  */
-export const PRIVACY_VERSION = '2026-12-04';
+export const PRIVACY_VERSION = '2026-12-11';
 const OPERATOR = 'CHUNSHIK NAM';
 const CONTACT = 'dontforgetcosmos@gmail.com';
 
@@ -29,7 +29,8 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 <p class="muted">여기서 뭐 먹지 · 시행일 ${PRIVACY_VERSION}</p>
 
 <p>${OPERATOR}(이하 "운영자")는 「여기서 뭐 먹지」 앱(이하 "앱")을 이용하는 분의 개인정보를 소중히 다룹니다.
-앱은 <strong>회원가입이 없고</strong>, 식사 기록과 사진은 <strong>이용자의 휴대폰에만</strong> 저장합니다.</p>
+앱은 <strong>회원가입이 없고</strong>, 식사 기록과 사진은 <strong>이용자의 휴대폰에만</strong> 저장합니다.
+앱에는 Google AdMob 광고가 나옵니다(6장).</p>
 
 <h2>1. 처리하는 정보와 목적</h2>
 <table>
@@ -45,6 +46,8 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 <td>앱 오류 찾기·고치기</td><td>Google Firebase Crashlytics에 보관되며 보관 기간은 Google 정책을 따릅니다(기본 90일). 위치·기록·사진은 포함하지 않습니다.</td></tr>
 <tr><td>앱 인증 정보(기기 무결성 확인 결과)</td><td>정상 앱의 요청인지 확인(부정 이용 방지)</td>
 <td>Google Firebase App Check, Google Play Integrity / Apple App Attest가 처리합니다. 운영자 서버는 확인 결과만 쓰고 저장하지 않습니다.</td></tr>
+<tr><td>광고 식별자(광고 ID), IP 주소, 기기·앱 정보, 광고 표시·클릭 기록</td><td>광고 보여주기, 맞춤형 광고, 광고 성과 측정, 부정 클릭 방지</td>
+<td>앱 안의 Google 모바일 광고 SDK가 <strong>Google로 직접</strong> 보냅니다. 운영자는 받거나 저장하지 않습니다. 자세한 내용은 6장.</td></tr>
 </table>
 
 <h2>2. 휴대폰 권한</h2>
@@ -54,7 +57,8 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 </ul>
 
 <h2>3. 외부 서비스와 처리 위탁</h2>
-<p>운영자는 개인정보를 판매하거나 광고에 쓰지 않습니다. 앱을 운영하기 위해 아래 서비스를 이용합니다.</p>
+<p>운영자는 개인정보를 판매하지 않습니다. 위치·식사 기록·사진은 광고에 쓰지 않고 광고 회사에 보내지 않습니다.
+앱을 운영하기 위해 아래 서비스를 이용합니다.</p>
 <table>
 <tr><th>서비스</th><th>하는 일</th><th>전달되는 정보</th></tr>
 <tr><td>Cloudflare (서버 운영)</td><td>운영자 서버 실행</td><td>요청 내용(줄인 위치), 접속 IP</td></tr>
@@ -63,6 +67,7 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 <tr><td>에어코리아 대기오염정보 (한국환경공단, 공공데이터포털)</td><td>미세먼지</td><td>운영자 서버가 줄인 위치를 좌표 변환(카카오)한 값으로 가까운 측정소를 찾고, 측정소 이름으로 조회</td></tr>
 <tr><td>네이버 지도</td><td>앱 안 지도 표시</td><td>지도를 보여주는 영역 정보(지도 앱·SDK가 직접 처리)</td></tr>
 <tr><td>Google Firebase</td><td>오류 수집, 앱 인증</td><td>1장의 오류 정보·앱 인증 정보</td></tr>
+<tr><td>Google AdMob</td><td>앱 안 광고</td><td>1장의 광고 식별자·IP 주소·기기 정보·광고 기록 (Google이 직접 수집, 6장)</td></tr>
 </table>
 <p class="muted">Cloudflare, Google의 서버는 국외에 있을 수 있습니다. 상세는 각 회사의 개인정보처리방침을 따릅니다.</p>
 
@@ -76,20 +81,35 @@ export const PRIVACY_HTML = `<!DOCTYPE html>
 <li>호출 제한 기록: 하루 안에 지웁니다.</li>
 </ul>
 
-<h2>6. 이용자의 권리</h2>
-<p>운영자 서버에는 이용자를 알아볼 수 있는 정보가 저장되지 않으므로, 기록의 열람·정정·삭제는 앱에서 직접 할 수 있습니다.
-오류 정보 삭제 등 문의는 아래 연락처로 해 주세요.</p>
+<h2>6. 광고와 맞춤형 광고(행태정보)</h2>
+<p>앱은 무료로 운영하기 위해 일부 화면(주변 목록 사이, 식당 상세 아래, 식사 기록 저장 뒤 하루 한 번)에 Google AdMob 광고를 보여 줍니다.</p>
+<table>
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td>수집하는 행태정보</td><td>광고 식별자(광고 ID), 앱을 쓰며 광고를 보고 누른 기록, IP 주소, 기기 모델·OS·앱 정보</td></tr>
+<tr><td>수집 방법</td><td>앱을 쓰는 동안 앱 안의 Google 모바일 광고 SDK가 자동으로 수집해 Google로 보냅니다.</td></tr>
+<tr><td>목적</td><td>광고 보여주기, 이용자 관심사에 맞춘 광고, 광고 노출·성과 측정, 부정 클릭 방지</td></tr>
+<tr><td>보유·이용 기간</td><td>Google의 보유 정책을 따릅니다. 운영자는 행태정보를 받거나 저장하지 않습니다.</td></tr>
+<tr><td>행태정보를 직접 수집·처리하는 사업자</td><td>Google LLC (온라인 맞춤형 광고 사업자). 운영자는 앱 안에서 Google이 행태정보를 수집·처리하도록 허용합니다.</td></tr>
+<tr><td>맞춤형 광고 거부</td><td>휴대폰 <strong>설정 › Google › 광고 › 광고 ID 삭제</strong>(또는 휴대폰에 따라 설정 › 개인정보 보호 › 광고)에서 광고 ID를 지우거나 맞춤 광고를 끌 수 있습니다. 거부해도 광고는 나오지만 관심사에 맞춰지지 않습니다.
+유럽 등 동의가 필요한 지역에서는 처음 실행할 때 동의를 묻고, 앱 설정 › 광고 개인정보 설정에서 바꿀 수 있습니다.</td></tr>
+</table>
+<p class="muted">Google의 광고 데이터 처리: <a href="https://policies.google.com/technologies/ads">policies.google.com/technologies/ads</a>
+· 행태정보 관련 문의는 아래 10장 연락처로 해 주세요.</p>
 
-<h2>7. 만 14세 미만</h2>
+<h2>7. 이용자의 권리</h2>
+<p>운영자 서버에는 이용자를 알아볼 수 있는 정보가 저장되지 않으므로, 기록의 열람·정정·삭제는 앱에서 직접 할 수 있습니다.
+오류 정보 삭제 등 문의는 아래 연락처로 해 주세요. 맞춤형 광고는 6장의 방법으로 직접 거부할 수 있습니다.</p>
+
+<h2>8. 만 14세 미만</h2>
 <p>앱은 만 14세 미만 아동을 대상으로 하지 않습니다.</p>
 
-<h2>8. 안전 조치</h2>
+<h2>9. 안전 조치</h2>
 <p>서버와의 통신은 암호화(HTTPS)하고, 외부 서비스 키는 서버에만 보관하며, 정상 앱의 요청만 받도록 앱 인증을 사용합니다.</p>
 
-<h2>9. 개인정보 보호책임자·문의</h2>
+<h2>10. 개인정보 보호책임자·문의</h2>
 <p>${OPERATOR} · <a href="mailto:${CONTACT}">${CONTACT}</a></p>
 
-<h2>10. 변경</h2>
+<h2>11. 변경</h2>
 <p>이 방침을 바꾸면 이 페이지와 앱 업데이트 안내로 알립니다.</p>
 </body>
 </html>`;

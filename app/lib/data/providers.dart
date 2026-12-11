@@ -11,6 +11,7 @@ import '../domain/models/meal_log.dart';
 import '../domain/models/restaurant.dart';
 import '../domain/models/weather.dart';
 import '../domain/recommend/recommend_engine.dart';
+import '../app/ads/ads.dart';
 import '../app/firebase_setup.dart';
 import 'api/api_client.dart';
 import 'app_config.dart';
@@ -40,6 +41,19 @@ final firebaseEnabledProvider = Provider<bool>((ref) => false);
 final errorReporterProvider = Provider<ErrorReporter>(
   (ref) => const NoopErrorReporter(),
 );
+
+/// 광고 (AdMob). Android 앱이면 main()에서 [AdMobAds]를 넣는다.
+/// 기본값(테스트·iOS)은 광고를 띄우지 않는다.
+final adsProvider = Provider<Ads>((ref) => const NoAds());
+
+/// 광고 준비(동의 확인·초기화)가 끝났는지. 목록에 광고 자리를 만들지 정할 때 쓴다.
+final adsReadyProvider = Provider<bool>((ref) {
+  final ready = ref.watch(adsProvider).ready;
+  void changed() => ref.invalidateSelf();
+  ready.addListener(changed);
+  ref.onDispose(() => ready.removeListener(changed));
+  return ready.value;
+});
 
 /// 서버 요청에 붙일 App Check 토큰. Firebase를 켜면 main()에서 넣는다.
 final appCheckTokenProvider = Provider<TokenProvider?>((ref) => null);

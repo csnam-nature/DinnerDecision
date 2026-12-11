@@ -43,6 +43,28 @@ describe('API', () => {
     expect(html).not.toContain('[운영자');
   });
 
+  it('/privacy 에 광고(맞춤형 광고·거부 방법) 내용이 있다', async () => {
+    const response = await handleRequest(new Request('https://x/privacy'), makeEnv(), { nowMs: () => now });
+    const html = await response.text();
+    expect(html).toContain('Google AdMob');
+    expect(html).toContain('행태정보');
+    expect(html).toContain('광고 ID 삭제');
+    expect(html).not.toContain('광고에 쓰지 않습니다. 앱을');
+  });
+
+  it('/app-ads.txt 는 게시자 ID가 있을 때만 앱 인증 없이 열린다', async () => {
+    const enforce = { APP_CHECK_MODE: 'enforce', FIREBASE_PROJECT_NUMBER: '1' };
+    const get = (env: Env) => handleRequest(new Request('https://x/app-ads.txt'), env, { nowMs: () => now });
+
+    expect((await get(makeEnv(enforce))).status).toBe(404);
+    expect((await get(makeEnv({ ...enforce, ADMOB_PUBLISHER_ID: '<게시자 ID>' }))).status).toBe(404);
+
+    const response = await get(makeEnv({ ...enforce, ADMOB_PUBLISHER_ID: ' pub-1234567890123456 ' }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('text/plain');
+    expect(await response.text()).toBe('google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n');
+  });
+
   it('/places 는 식당 목록과 출처를 준다', async () => {
     const { status, body } = await call('/places?lat=37.5446&lng=127.0559&radius=1000', makeEnv(), kakao().fetchFn);
     expect(status).toBe(200);

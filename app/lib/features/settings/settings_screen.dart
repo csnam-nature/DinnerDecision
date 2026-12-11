@@ -121,6 +121,7 @@ class SettingsScreen extends ConsumerWidget {
               title: '온보딩 다시 보기',
               onTap: () => context.push(Routes.onboarding),
             ),
+            ListTile(title: const Text('광고'), subtitle: Text(_adsStatus(ref))),
             if (ref.watch(firebaseEnabledProvider))
               _LinkTile(
                 title: 'Crashlytics 시험 오류 보내기',
@@ -161,12 +162,20 @@ class SettingsScreen extends ConsumerWidget {
               }
             },
           ),
+          // 유럽 등 동의를 받은 지역에서만 보인다 (Google 정책: 동의를 바꿀 수 있어야 함).
+          ValueListenableBuilder<bool>(
+            valueListenable: ref.watch(adsProvider).privacyOptionsRequired,
+            builder: (context, required, _) => required
+                ? _LinkTile(
+                    title: '광고 개인정보 설정',
+                    onTap: () => ref.read(adsProvider).showPrivacyOptions(),
+                  )
+                : const SizedBox.shrink(),
+          ),
           _LinkTile(
             title: '오픈소스 라이선스',
-            onTap: () => showLicensePage(
-              context: context,
-              applicationName: '여기서 뭐 먹지',
-            ),
+            onTap: () =>
+                showLicensePage(context: context, applicationName: '여기서 뭐 먹지'),
           ),
           Padding(
             padding: const EdgeInsets.all(Gap.lg),
@@ -180,6 +189,14 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 개발용: 광고가 켜졌는지, 테스트 광고인지.
+String _adsStatus(WidgetRef ref) {
+  if (!ref.watch(adsReadyProvider)) return '꺼짐 또는 준비 중 (iOS·동의 없음·초기화 전)';
+  return ref.read(adsProvider).units.usesTestAds
+      ? '켜짐 · 테스트 광고 (ADMOB_* 값이 비어 있음)'
+      : '켜짐 · 실제 광고 단위 ⚠️ 누르지 마세요';
 }
 
 /// 몇 가지 값 중에서 하나를 고르는 줄.

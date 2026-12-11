@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/ads/ad_widgets.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
@@ -200,6 +201,8 @@ class _Detail extends ConsumerWidget {
               ],
             ),
           ),
+          // 아래 '오늘 여기서 먹었어요' 버튼과 떨어지도록 내용 끝에 둔다.
+          const InlineBannerAd(),
         ],
       ),
       bottomNavigationBar: PrimaryBottomButton(

@@ -29,6 +29,9 @@ export async function handleRequest(request: Request, env: Env, deps: Deps): Pro
       });
     }
 
+    // AdMob 판매자 인증 파일. 스토어 '웹사이트'를 이 서버 주소로 적었을 때 쓴다 (docs/RELEASE.md 8장).
+    if (url.pathname === '/app-ads.txt') return appAdsTxt(env);
+
     const nowMs = deps.nowMs();
     await checkAppCheck(request, env, nowMs, deps.fetchFn);
     await checkRateLimit(env.DB, request.headers.get('CF-Connecting-IP') ?? 'unknown', {
@@ -55,6 +58,15 @@ export async function handleRequest(request: Request, env: Env, deps: Deps): Pro
     console.error(JSON.stringify({ route: url.pathname, error: String(error) }));
     return errorResponse(new ApiError(500, 'INTERNAL', '서버 오류가 발생했습니다'));
   }
+}
+
+/** IAB app-ads.txt. ADMOB_PUBLISHER_ID(pub-숫자)가 없으면 404. f08c47fec0942fa0은 Google의 고정 인증 ID. */
+function appAdsTxt(env: Env): Response {
+  const publisher = env.ADMOB_PUBLISHER_ID?.trim() ?? '';
+  if (!/^pub-\d+$/.test(publisher)) throw new ApiError(404, 'NOT_FOUND', '없는 주소입니다');
+  return new Response(`google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`, {
+    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+  });
 }
 
 async function checkAppCheck(request: Request, env: Env, nowMs: number, fetchFn?: FetchLike) {

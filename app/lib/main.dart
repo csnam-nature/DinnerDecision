@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -8,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'app/ads/ads.dart';
 import 'app/app.dart';
 import 'app/firebase_setup.dart';
 import 'app/startup_error_app.dart';
@@ -34,6 +37,7 @@ Future<void> main() async {
     runApp(StartupErrorApp(error: e));
     return;
   }
+  final ads = await _ads();
   runApp(
     ProviderScope(
       overrides: [
@@ -41,10 +45,30 @@ Future<void> main() async {
         firebaseEnabledProvider.overrideWithValue(firebase.enabled),
         errorReporterProvider.overrideWithValue(firebase.reporter),
         appCheckTokenProvider.overrideWithValue(firebase.appCheckToken),
+        adsProvider.overrideWithValue(ads),
       ],
       child: const DinnerDecisionApp(),
     ),
   );
+  // 광고 동의 확인·초기화는 첫 화면을 늦추지 않게 화면을 띄운 뒤에 한다.
+  if (ads is AdMobAds) unawaited(ads.start());
+}
+
+/// 광고는 지금 Android만 (AdMob에 Android 앱만 등록). iOS는 AdMob 앱을 만든 뒤에 켠다.
+Future<Ads> _ads() async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    return const NoAds();
+  }
+  try {
+    final dir = await getApplicationSupportDirectory();
+    return AdMobAds(
+      units: AdUnits.fromEnvironment(),
+      cap: InterstitialCap(File(p.join(dir.path, 'ads_state.json'))),
+    );
+  } on Object catch (e) {
+    debugPrint('광고 없이 실행합니다: $e');
+    return const NoAds();
+  }
 }
 
 /// 시작 준비. 어디서 멈추는지 로그로 알 수 있게 단계마다 남긴다.
