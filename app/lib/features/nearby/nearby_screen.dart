@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/ads/ad_widgets.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
@@ -293,6 +294,7 @@ class _NearbyList extends ConsumerWidget {
     final loadingMore = ref.watch(
       nearbyPlacesProvider.select((a) => a.value?.loadingMore ?? false),
     );
+    final adsReady = ref.watch(adsReadyProvider);
 
     return list.when(
       loading: () => const ListSkeleton(),
@@ -314,6 +316,11 @@ class _NearbyList extends ConsumerWidget {
                 .update((s) => s.copyWith(radiusM: 2000)),
           );
         }
+        // 식당 사이에 광고 자리를 끼운다. 광고 자리는 null.
+        final rows = adsReady
+            ? withAdSlots(places)
+            : List<NearbyPlace?>.of(places);
+        bool isAd(int i) => i < rows.length && rows[i] == null;
         return RefreshIndicator(
           onRefresh: () {
             ref.invalidate(weatherProvider);
@@ -322,10 +329,13 @@ class _NearbyList extends ConsumerWidget {
           child: ListView.separated(
             // 떠 있는 추천 버튼에 마지막 줄이 가리지 않게 아래를 비운다.
             padding: const EdgeInsets.only(bottom: 96),
-            itemCount: places.length + 1,
-            separatorBuilder: (_, _) => const Divider(),
+            itemCount: rows.length + 1,
+            // 광고 앞뒤 구분선은 광고가 직접 그린다 (광고를 못 받으면 선도 같이 없어진다).
+            separatorBuilder: (_, i) => isAd(i) || isAd(i + 1)
+                ? const SizedBox.shrink()
+                : const Divider(),
             itemBuilder: (context, index) {
-              if (index == places.length) {
+              if (index == rows.length) {
                 return Padding(
                   padding: const EdgeInsets.all(Gap.lg),
                   child: Column(
@@ -362,7 +372,8 @@ class _NearbyList extends ConsumerWidget {
                   ),
                 );
               }
-              final place = places[index];
+              final place = rows[index];
+              if (place == null) return const NativeListAd(divided: true);
               return _DismissibleRow(
                 place: place,
                 lastVisitDays: lastVisit[place.restaurant.id],
@@ -406,6 +417,29 @@ class _DismissibleRow extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 목록에 광고 자리(null)를 끼운다: [first]번째 식당 뒤, 그 뒤로 [every]곳마다, 최대 [max]개.
+/// 목록이 [first]곳 이하로 짧으면 넣지 않는다.
+@visibleForTesting
+List<T?> withAdSlots<T>(
+  List<T> items, {
+  int first = 5,
+  int every = 10,
+  int max = 3,
+}) {
+  final rows = <T?>[];
+  var ads = 0;
+  for (var i = 0; i < items.length; i++) {
+    rows.add(items[i]);
+    final count = i + 1;
+    final isSlot = count >= first && (count - first) % every == 0;
+    if (isSlot && ads < max && count < items.length) {
+      rows.add(null);
+      ads++;
+    }
+  }
+  return rows;
 }
 
 /// 식당을 숨기고 되돌리기 알림을 띄운다.

@@ -2,7 +2,7 @@
 
 > 앱 이름: 2026-12-04 「오늘 저녁 뭐 먹지」 → 「여기서 뭐 먹지」
 
-> 버전 1.0 · 작성일 2026-11-23 · 상태: 6단계(안정화·배포) 진행 중 — Crashlytics·App Check 코드 반영
+> 버전 1.1 · 작성일 2026-11-23 · 고침 2026-12-11 · 상태: 6단계(안정화·배포) 진행 중 — 첫 출시부터 AdMob 광고 포함
 > UI 상세 설계는 [`UI_PLAN.md`](./UI_PLAN.md) 참고
 > 진행 기록·명령어 모음(복습·재현용)은 [`PROGRESS.md`](./PROGRESS.md), 출시 절차는 [`RELEASE.md`](./RELEASE.md)
 
@@ -13,6 +13,7 @@
 | 0.2 | 결정 사항 반영: Flutter, 네이버+카카오 혼합, Firebase Functions, 기기에만 저장, iOS는 집 맥북으로 빌드 |
 | 0.3 | 중계 서버를 **Cloudflare Workers(무료)** 로 변경, Firebase는 **무료 요금제(Spark)** 로 App Check·Crashlytics만 사용 |
 | 0.4 | `app/`에 Flutter 뼈대 추가. Flutter 3.50 기준(`material_ui`), 달력은 직접 만든 위젯으로 변경, 앱 ID `kr.naturetec.dinnerdecision` 확정 |
+| 1.1 | **첫 출시부터 광고 포함** 결정 (비공개 테스트 중). Google AdMob: 주변 목록 네이티브(5번째 뒤·10곳마다·최대 3개), 식당 상세 인라인 배너, 새 기록 저장 뒤 전면(하루 1번). Android만, UMP 동의, 테스트 광고 기본값. 개인정보처리방침에 맞춤형 광고(행태정보) 장 추가, 서버 `/app-ads.txt`. 절차는 RELEASE.md 8장 |
 | 1.0 | 6단계 시작: Firebase 프로젝트, Crashlytics·App Check 코드, 서버 App Check `monitor`. 세부 일정 11.5 |
 | 0.9 | 5단계: 서버 `/weather`(기상청 격자 변환, 20분 캐시), 앱 날씨 연결, 날씨 없이도 추천, '구름많음' 하늘 상태, 미세먼지는 '모름'으로 두고 다음으로 미룸. 세부 일정 11.4 |
 | 0.8 | 4단계 코드 반영: 기기 DB(drift), 사진, 백업·복원(zip), 첫 실행 안내. 설계 결정: 앱을 켤 때 DB를 한 번 읽어 메모리에 올리고 바뀔 때마다 바로 저장(화면 코드는 그대로), 식당 정보는 JSON 한 칸으로 저장, 지운 기록의 사진은 '되돌리기' 때문에 다음 실행 때 정리 |
@@ -457,6 +458,7 @@ settings
 | 6-3 | App Check: 디버그 토큰 / Play Integrity / App Attest, 토큰을 서버 요청 헤더에, 서버 `APP_CHECK_MODE=monitor` | 코드 | ✅ 실기기에서 `appCheck: ok` 확인 |
 | 6-3a | 개인정보: 요청 주소에 정확한 좌표가 Cloudflare 로그로 남던 문제 → 앱이 좌표를 약 100m 단위로 줄여 보냄(반경 +100m로 받고 기기에서 정확히 거름), 서버 요청 기록(invocation logs) 끔 | 코드 | ✅ 실기기 확인 |
 | 6-4 | 출시 준비: 아이콘, 서명 설정, 개인정보처리방침(`/privacy`), 스토어 문안·그래픽, 데이터 보안 양식 답안 ([`RELEASE.md`](./RELEASE.md)) | 함께 | ✅ 출시용 키·서명된 AAB 빌드 성공 · ⏳ 스크린샷 |
+| 6-4a | 광고(AdMob): 앱 코드·개인정보처리방침·`/app-ads.txt` ([`RELEASE.md`](./RELEASE.md) 8장) → AdMob 계정·광고 단위 만들기 → 실제 ID로 AAB → 비공개 테스트 트랙 교체 | 코드 → 사용자 | 🔄 코드 완료 · ⏳ AdMob 계정·실기기 확인 |
 | 6-5 | Play 내부 테스트, Play 앱 서명·업로드 키 SHA-256 등록, Play Integrity Cloud 프로젝트 연결 → 서버 `enforce` (RELEASE.md 6장) | 사용자 → 코드 | 🔄 진행 중 (Play 개발자 계정 필요). 개인 계정은 정식 출시 전 비공개 테스트 12명·14일 필요 |
 | 6-6 | 백업 복원 문제, 약관 확인, CPU 실측 | 함께 | ⏳ |
 | 6-7 | iOS 빌드(맥북에서 `flutterfire configure` 다시 실행해 plist 생성) → TestFlight | 사용자 | ⏳ |

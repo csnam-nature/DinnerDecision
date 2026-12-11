@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- AdMob: iOS는 아직 광고를 켜지 않았다(main.dart, Android만). SDK가 앱 ID 없이 멈추지 않도록 Google 테스트 앱 ID를 둔다.
+	     iOS 광고를 켤 때 AdMob에 iOS 앱을 만들고 이 값을 바꾼다 (SKAdNetworkItems, NSUserTrackingUsageDescription도 추가). -->
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

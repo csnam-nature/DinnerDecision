@@ -15,6 +15,7 @@
 | `GET /region?lat=&lng=` | 동 이름 (예: 성수동2가) |
 | `GET /search?query=` | 위치 직접 설정용 주소·장소 검색 |
 | `GET /weather?lat=&lng=` | 지금 날씨 (기상청 초단기실황 + 초단기예보) |
+| `GET /app-ads.txt` | AdMob 판매자 인증 파일 (`ADMOB_PUBLISHER_ID`가 있을 때만, 앱 인증 없이 열림). docs/RELEASE.md 8.5 |
 
 `/weather` 응답:
 
@@ -187,6 +188,7 @@ npm run dev
 | `FIREBASE_APP_IDS` | | 허용할 앱 ID (쉼표 구분). 비우면 같은 프로젝트 앱 모두 |
 | `KAKAO_CALL_BUDGET` | `40` | 요청 한 번의 카카오 호출 상한 (최대 45) |
 | `RATE_LIMIT_PER_MINUTE` | `30` | IP 하나의 1분당 요청 수 |
+| `ADMOB_PUBLISHER_ID` | | AdMob 게시자 ID (`pub-숫자`, 비밀값 아님). 넣으면 `/app-ads.txt`가 열림 |
 
 D1에 남는 것: 칸 이름(geohash)과 그 칸의 식당 목록, 기상청 격자 번호와 그 격자의 날씨, 해시한 IP의 1분 호출 횟수. 매일 새벽 4시(한국)에 지난 기록을 지웁니다.
 

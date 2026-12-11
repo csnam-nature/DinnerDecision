@@ -96,6 +96,21 @@ Google 서비스(4.4.4)·Crashlytics(3.0.7) Gradle 플러그인이 있습니다.
 - App Check 토큰을 못 받아도 서버 요청은 보냅니다(헤더만 빠짐). 서버가 `monitor`면 그대로 처리됩니다.
 - 실행 로그의 `[시작] Firebase 사용/안 씀`으로 켜졌는지 알 수 있습니다.
 
+## 광고 (AdMob)
+
+Android에서만 Google AdMob 광고를 보여 줍니다 (`lib/app/ads/`). 절차·정책은 [`docs/RELEASE.md`](../docs/RELEASE.md) 8장.
+
+| | 개발 빌드 (값 없음) | 출시 빌드 (`dart_defines.release.json`) |
+|---|---|---|
+| 앱 ID | Google 테스트 앱 ID | `ADMOB_APP_ID` (형식이 틀리면 빌드가 멈춤) |
+| 광고 단위 | Google 테스트 광고 ("Test Ad") | `ADMOB_BANNER_ID`, `ADMOB_NATIVE_ID`, `ADMOB_INTERSTITIAL_ID` |
+
+- 자리: 주변 목록 네이티브(5번째 뒤·10곳마다·최대 3개), 식당 상세 맨 아래 배너, 새 기록 저장 뒤 전면(하루 1번).
+- 첫 화면을 띄운 뒤 백그라운드로 UMP 동의 확인 → SDK 초기화. 실패해도 광고 자리만 비고 앱은 그대로.
+- 설정 › 개발용 › 광고에서 켜졌는지·테스트 광고인지 볼 수 있습니다. 실행 로그는 `[광고]`로 시작합니다.
+- 테스트에서는 `adsProvider` 기본값(`NoAds`)이라 광고 SDK를 부르지 않습니다.
+- ⚠️ 실제 광고 단위로 빌드한 앱에서 광고를 누르지 마세요 (AdMob 계정 정지 위험).
+
 ## 기기 DB (drift)
 
 표 정의는 `lib/data/local/app_database.dart`, 자동 생성 코드는 `app_database.g.dart`입니다.

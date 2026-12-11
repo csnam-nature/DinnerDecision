@@ -20,6 +20,9 @@ export interface Env {
   /** 쉼표로 구분한 Firebase 앱 ID. 비어 있으면 같은 프로젝트의 앱은 모두 허용. */
   FIREBASE_APP_IDS?: string;
 
+  /** AdMob 게시자 ID (pub-숫자, 비밀값 아님). 있으면 /app-ads.txt를 내준다. */
+  ADMOB_PUBLISHER_ID?: string;
+
   /** 한 요청에서 카카오를 부를 수 있는 최대 횟수. 무료 요금제 상한(50) 아래로. */
   KAKAO_CALL_BUDGET?: string;
   /** IP 하나가 1분에 보낼 수 있는 요청 수. */

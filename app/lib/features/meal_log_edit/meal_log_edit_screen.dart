@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -120,12 +122,15 @@ class _MealLogEditScreenState extends ConsumerState<MealLogEditScreen> {
     // 저장한 날을 달력에서 바로 볼 수 있게 한다.
     ref.read(calendarViewProvider.notifier).showDay(_date);
     final messenger = ScaffoldMessenger.of(context);
+    final ads = ref.read(adsProvider);
     context.go(Routes.calendar);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(content: Text(_isEdit ? '기록을 고쳤어요' : '기록했어요. 달력에 점이 생겼어요')),
       );
+    // 할 일을 마친 뒤라 결정 흐름을 방해하지 않는 자리. 새 기록일 때만, 하루 한 번.
+    if (!_isEdit) unawaited(ads.maybeShowInterstitial());
   }
 
   Future<void> _addPhoto() async {

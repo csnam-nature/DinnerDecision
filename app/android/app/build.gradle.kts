@@ -19,6 +19,33 @@ val keystoreProperties =
         if (file.exists()) file.reader(Charsets.UTF_8).use { load(it) }
     }
 
+// --dart-define / --dart-define-from-file 값. Flutter가 "키=값"을 base64로 바꿔 쉼표로 이어 넘긴다.
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.mapNotNull { encoded ->
+            runCatching { String(java.util.Base64.getDecoder().decode(encoded), Charsets.UTF_8) }.getOrNull()
+        }?.mapNotNull { entry ->
+            entry.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] }
+        }?.toMap()
+        ?: emptyMap()
+
+// AdMob 앱 ID (docs/RELEASE.md 8장). 비밀값이 아니지만 광고 단위 ID와 한곳(dart_defines.release.json)에서 관리한다.
+// 없으면 Google 테스트 앱 ID: 개발 빌드는 테스트 광고만 나온다.
+val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
+val admobAppId = dartDefines["ADMOB_APP_ID"]?.trim()?.takeIf { it.isNotEmpty() } ?: admobTestAppId
+// 형식이 틀린 앱 ID(예: 예시 파일의 <...>를 그대로 둠)로 빌드하면 AdMob SDK가 앱을 켜자마자 멈춘다. 빌드에서 막는다.
+require(Regex("ca-app-pub-\\d+~\\d+").matches(admobAppId)) {
+    "ADMOB_APP_ID 형식이 틀렸습니다: '$admobAppId' (ca-app-pub-숫자~숫자). dart_defines.release.json을 확인하세요."
+}
+// 광고 단위 ID도 넣었다면 형식을 확인한다 (틀리면 광고가 조용히 안 나온다). 비우면 앱이 테스트 광고 단위를 쓴다.
+for (key in listOf("ADMOB_BANNER_ID", "ADMOB_NATIVE_ID", "ADMOB_INTERSTITIAL_ID")) {
+    val unit = dartDefines[key]?.trim()?.takeIf { it.isNotEmpty() } ?: continue
+    require(Regex("ca-app-pub-\\d+/\\d+").matches(unit)) {
+        "$key 형식이 틀렸습니다: '$unit' (ca-app-pub-숫자/숫자). dart_defines.release.json을 확인하세요."
+    }
+}
+
 android {
     namespace = "kr.naturetec.dinnerdecision"
     compileSdk = flutter.compileSdkVersion
@@ -42,6 +69,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["admobAppId"] = admobAppId
     }
 
     // 출시용 서명 (6-4). 키와 비밀번호는 android/key.properties에 두고 git에 올리지 않는다.
@@ -77,4 +105,12 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// 출시 빌드인데 AdMob 앱 ID가 테스트 값이면 알린다 (테스트 광고만 나와 수익이 없음).
+gradle.taskGraph.whenReady {
+    val releasing = allTasks.any { it.project == project && it.name.contains("Release") }
+    if (releasing && admobAppId == admobTestAppId) {
+        logger.warn("⚠️ ADMOB_APP_ID가 없어 AdMob 테스트 앱 ID로 빌드합니다. 스토어에 올릴 빌드라면 dart_defines.release.json을 확인하세요.")
+    }
 }
