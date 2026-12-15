@@ -51,14 +51,26 @@ https://play.google.com/store/apps/details?id=kr.naturetec.dinnerdecision
 ## 4. 확인할 점
 
 - 「오늘 저녁」으로 시간을 정하지 않습니다. 점심·저녁 언제든 쓰는 앱으로 소개합니다.
-- 스크린샷의 위치(가산동)와 최근 식사 기록은 흐리게 하지 않고 그대로 썼습니다. 가리고 싶으면 알려 주세요.
+- 주변 목록과 추천 화면의 실제 식당 이름·주소는 가짜로 바꿨습니다 (`src/anonymize.py` → `src/shots/`, 원본 스크린샷은 그대로). 앱과 같은 Pretendard 글꼴로 같은 크기·색·위치에 다시 썼습니다.
+
+  | 원래 | 영상 |
+  |---|---|
+  | 대신IT타워 구내식당 | 행복빌딩 구내식당 |
+  | 448돈까스 | 바삭돈까스 |
+  | 본가찌개마을 2호점 | 엄마손 찌개마을 |
+  | 우리집식당 (추천 화면 「최근 저녁」 포함) | 든든한 밥집 |
+  | 벽산다온푸드 | 맛나분식 |
+  | 서울 금천구 가산디지털1로 … | 서울 행복구 맛나로 12·24·31·38 |
+
+- 그대로 둔 것: 위치 이름 「가산동」(목록·추천 화면 위쪽), 지도 화면의 실제 지도(주변 건물·가게 이름).
 
 ## 5. 다시 만들기
 
-장면은 `src/shorts.html`(시간축), 영상 만들기는 `src/render.js`입니다. Node.js·Playwright·ffmpeg가 필요합니다.
+가짜 이름 그림은 `src/anonymize.py`(Python + Pillow), 장면은 `src/shorts.html`(시간축), 영상 만들기는 `src/render.js`입니다. Node.js·Playwright·ffmpeg가 필요합니다.
 
 ```bash
 cd docs/shorts/src
+python3 anonymize.py
 node render.js
 ```
 

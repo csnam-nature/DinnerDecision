@@ -109,10 +109,10 @@
 const SHOT = n => `../../screenshot/Screenshot_20261204_${n}.jpg`;
 // 좌표는 원본 스크린샷(1080×2400) 기준. 화면 위 상태 표시줄 84px은 잘라 냄.
 const SCREENS = [
-  { id: 'nearby',   t0: 3.0,  t1: 7.0,  img: SHOT('155301'), zoom: [1.00, 1.06], focus: [540, 420],
+  { id: 'nearby',   t0: 3.0,  t1: 7.0,  img: 'shots/nearby.jpg', zoom: [1.00, 1.06], focus: [540, 420],
     hl: [{ x: 14, y: 350, w: 1066, h: 100, a: 3.7, b: 6.9 }] },
   { id: 'map',      t0: 7.0,  t1: 10.0, img: SHOT('192657'), zoom: [1.00, 1.14], focus: [560, 1250] },
-  { id: 'rec',      t0: 10.0, t1: 14.0, img: SHOT('155333'), zoom: [1.00, 1.03], focus: [540, 700],
+  { id: 'rec',      t0: 10.0, t1: 14.0, img: 'shots/recommend.jpg', zoom: [1.00, 1.03], focus: [540, 700],
     hl: [{ x: 40, y: 292, w: 1000, h: 420, a: 10.5, b: 12.3 },
          { x: 185, y: 1130, w: 715, h: 195, a: 12.6, b: 13.95 }],
     tap: [{ x: 600, y: 1228, at: 12.45 }] },
