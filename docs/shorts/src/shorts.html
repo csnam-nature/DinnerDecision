@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>여기서 뭐 먹지 · 쇼츠 장면</title>
+<!--
+  유튜브 쇼츠 장면 (1080×1920). 시간축은 setTime(초)로 정합니다.
+  render.js가 1/30초씩 setTime을 부르고 화면을 찍어 MP4로 만듭니다.
+  브라우저로 열면 ?play 를 붙였을 때 실제 속도로 재생됩니다.
+-->
+<style>
+  @font-face { font-family: "Pretendard"; font-weight: 600; src: url("fonts/Pretendard-SemiBold.otf"); }
+  @font-face { font-family: "Pretendard"; font-weight: 700; src: url("fonts/Pretendard-Bold.otf"); }
+  @font-face { font-family: "Pretendard"; font-weight: 800; src: url("fonts/Pretendard-ExtraBold.otf"); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { font-family: "Pretendard", "Noto Color Emoji", sans-serif; word-break: keep-all; }
+  #stage {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(120% 80% at 50% 0%, #FF8452 0%, #FF6B35 45%, #EE5A22 100%);
+  }
+  .layer { position: absolute; inset: 0; }
+
+  /* 자막 */
+  .cap {
+    position: absolute; left: 60px; right: 60px; top: 100px; height: 280px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    color: #fff; font-weight: 800; font-size: 72px; line-height: 1.25; letter-spacing: -0.02em;
+    text-shadow: 0 4px 18px rgba(120, 30, 0, .25);
+    opacity: 0;
+  }
+  .cap em { font-style: normal; color: #FFE45C; }
+  .big {
+    position: absolute; left: 50px; right: 50px; top: 0; bottom: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    color: #fff; font-weight: 800; line-height: 1.22; letter-spacing: -0.03em;
+    text-shadow: 0 6px 24px rgba(120, 30, 0, .28);
+    opacity: 0;
+  }
+  .big em { font-style: normal; color: #FFE45C; }
+
+  /* 휴대폰 */
+  #phone {
+    position: absolute; left: 166px; top: 410px; width: 748px; height: 1476px;
+    border-radius: 64px; background: #111; padding: 14px;
+    box-shadow: 0 30px 80px rgba(90, 20, 0, .45), 0 0 0 3px rgba(255,255,255,.12) inset;
+  }
+  #screen { position: relative; width: 720px; height: 1448px; border-radius: 50px; overflow: hidden; background: #fff; }
+  .shot {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 2172px; transform-origin: 0 0; overflow: hidden;
+  }
+  .shot img { position: absolute; left: 0; top: -84px; width: 1080px; height: 2400px; }
+  .hl {
+    position: absolute; border-radius: 28px; border: 9px solid #FF6B35;
+    box-shadow: 0 0 0 6px rgba(255,255,255,.9), 0 0 40px rgba(255,107,53,.55);
+    opacity: 0;
+  }
+  .tap {
+    position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%;
+    background: rgba(255,255,255,.55); border: 6px solid rgba(255,255,255,.95); opacity: 0;
+  }
+
+  /* 떠다니는 음식 */
+  .food { position: absolute; font-size: 120px; opacity: 0; font-family: "Noto Color Emoji"; }
+
+  /* 마지막 장면 */
+  #cta { opacity: 0; }
+  #cta img.icon { width: 340px; height: 340px; border-radius: 76px; box-shadow: 0 24px 60px rgba(90,20,0,.4); }
+  #cta .name { margin-top: 56px; font-size: 118px; }
+  #cta .search {
+    margin-top: 64px; display: flex; align-items: center; gap: 22px;
+    background: #fff; color: #212529; border-radius: 999px; padding: 30px 56px;
+    font-size: 58px; font-weight: 700; text-shadow: none; box-shadow: 0 12px 40px rgba(90,20,0,.3);
+  }
+  #cta .search svg { width: 58px; height: 58px; }
+  #cta .sub { margin-top: 36px; font-size: 54px; font-weight: 700; opacity: .95; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="foods"></div>
+
+  <div class="big" id="hook" style="font-size:150px"><div>여기서 또<br><em>뭐 먹지?</em></div><div style="font-size:130px;margin-top:30px">🤔</div></div>
+
+  <div id="phone"><div id="screen"></div></div>
+
+  <div class="cap" id="cap-nearby"><div>내 주변 식당을<br><em>한식·중식·일식·양식</em>으로 한눈에</div></div>
+  <div class="cap" id="cap-map"><div><em>지도</em>로도 바로 확인 🗺️</div></div>
+  <div class="cap" id="cap-rec"><div>날씨와 최근 먹은 메뉴까지 보고<br><em>골라줘요</em> ☔🍲</div></div>
+  <div class="cap" id="cap-settings"><div>못 먹는 음식·같은 식당 피하기<br><em>내 입맛대로</em> 설정</div></div>
+  <div class="cap" id="cap-log"><div>먹은 곳·메뉴·별점을<br><em>기록</em>하고 ✍️</div></div>
+  <div class="cap" id="cap-cal"><div><em>식사 달력</em>에<br>차곡차곡 📅</div></div>
+
+  <div class="big" id="free" style="font-size:100px"><div>회원가입 없이 <em>무료</em><br>기록은 <em>내 폰에만</em></div><div style="font-size:120px;margin-top:40px">🔒</div></div>
+
+  <div class="big" id="cta">
+    <img class="icon" src="../../store/icon_512.png" alt="">
+    <div class="name">여기서 뭐 먹지</div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 1.8 13.4 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1z"/><path fill="#FBBC04" d="m16.8 15.4-3.4-3.4 3.4-3.4 3.9 2.2c1 .6 1 1.9 0 2.4z"/><path fill="#EA4335" d="M3.6 22.2 13.4 12l3.4 3.4L5 22.1c-.5.3-1 .3-1.4.1z"/><path fill="#4285F4" d="M3.6 1.8c.4-.2.9-.2 1.4.1l11.8 6.7-3.4 3.4z"/></svg>
+      <span>여기서 뭐 먹지</span>
+    </div>
+    <div class="sub">Google Play에서 검색하세요</div>
+  </div>
+</div>
+
+<script>
+/* ───── 장면표 (초) ───── */
+const SHOT = n => `../../screenshot/Screenshot_20261204_${n}.jpg`;
+// 좌표는 원본 스크린샷(1080×2400) 기준. 화면 위 상태 표시줄 84px은 잘라 냄.
+const SCREENS = [
+  { id: 'nearby',   t0: 3.0,  t1: 7.0,  img: SHOT('155301'), zoom: [1.00, 1.06], focus: [540, 420],
+    hl: [{ x: 14, y: 350, w: 1066, h: 100, a: 3.7, b: 6.9 }] },
+  { id: 'map',      t0: 7.0,  t1: 10.0, img: SHOT('192657'), zoom: [1.00, 1.14], focus: [560, 1250] },
+  { id: 'rec',      t0: 10.0, t1: 14.0, img: SHOT('155333'), zoom: [1.00, 1.03], focus: [540, 700],
+    hl: [{ x: 40, y: 292, w: 1000, h: 420, a: 10.5, b: 12.3 },
+         { x: 185, y: 1130, w: 715, h: 195, a: 12.6, b: 13.95 }],
+    tap: [{ x: 600, y: 1228, at: 12.45 }] },
+  { id: 'settings', t0: 14.0, t1: 17.0, img: SHOT('155452'), zoom: [1.00, 1.05], focus: [540, 860],
+    hl: [{ x: 20, y: 545, w: 1040, h: 630, a: 14.5, b: 16.95 }] },
+  { id: 'log',      t0: 17.0, t1: 19.5, img: SHOT('155425'), zoom: [1.00, 1.05], focus: [540, 1300],
+    hl: [{ x: 225, y: 1690, w: 830, h: 165, a: 17.6, b: 19.45 }] },
+  { id: 'cal',      t0: 19.5, t1: 22.5, img: SHOT('155410'), zoom: [1.00, 1.05], focus: [540, 1200],
+    hl: [{ x: 30, y: 1480, w: 1020, h: 400, a: 20.3, b: 22.45 }] },
+];
+const DURATION = 28.5;
+const PHONE_IN = 3.0, PHONE_OUT = 22.5;
+const FOODS = ['🍜', '🍣', '🍕', '🍔', '🥘', '🍗', '🍝', '🌮', '🍱', '🥟'];
+
+/* ───── 도우미 ───── */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+// a~b 동안 보이고, 앞뒤 d초에 나타나고 사라짐
+const window01 = (t, a, b, d = .3) => Math.min(easeOut(prog(t, a, a + d)), 1 - easeOut(prog(t, b - d, b)));
+
+/* ───── 요소 만들기 ───── */
+const K = 720 / 1080;
+const $screen = document.getElementById('screen');
+for (const s of SCREENS) {
+  const el = document.createElement('div');
+  el.className = 'shot'; el.id = 'shot-' + s.id;
+  el.innerHTML = `<img src="${s.img}" alt="">` +
+    (s.hl || []).map((h, i) => `<div class="hl" id="hl-${s.id}-${i}" style="left:${h.x}px;top:${h.y - 84}px;width:${h.w}px;height:${h.h}px"></div>`).join('') +
+    (s.tap || []).map((p, i) => `<div class="tap" id="tap-${s.id}-${i}" style="left:${p.x}px;top:${p.y - 84}px"></div>`).join('');
+  $screen.appendChild(el);
+}
+const $foods = document.getElementById('foods');
+const foodSpecs = FOODS.map((f, i) => {
+  const el = document.createElement('div');
+  el.className = 'food'; el.textContent = f; $foods.appendChild(el);
+  const ang = (i / FOODS.length) * Math.PI * 2;
+  return { el, ang, r: 400 + (i % 3) * 70, spin: (i % 2 ? 1 : -1) * (8 + i), delay: i * 0.06 };
+});
+
+/* ───── 시간에 맞춰 그리기 ───── */
+function setTime(t) {
+  // 1. 첫 질문
+  const hook = document.getElementById('hook');
+  const hIn = back(prog(t, 0.05, 0.6)), hOut = easeOut(prog(t, 2.6, 3.0));
+  hook.style.opacity = Math.min(prog(t, 0.05, 0.35), 1 - hOut);
+  hook.style.transform = `scale(${0.6 + 0.4 * hIn - 0.15 * hOut}) rotate(${Math.sin(t * 6) * (t < 2.6 ? 1.5 : 0)}deg)`;
+  for (const f of foodSpecs) {
+    const p = easeOut(prog(t, 0.2 + f.delay, 0.9 + f.delay));
+    const out = easeOut(prog(t, 2.5, 3.0));
+    const r = f.r * (0.4 + 0.6 * p) + 500 * out;
+    const a = f.ang + t * 0.25;
+    f.el.style.opacity = p * (1 - out);
+    f.el.style.transform = `translate(${540 - 60 + Math.cos(a) * r}px, ${960 - 70 + Math.sin(a) * r * 1.35}px) rotate(${t * f.spin}deg)`;
+  }
+
+  // 2. 휴대폰 들어오고 나가기
+  const phone = document.getElementById('phone');
+  const pin = easeOut(prog(t, PHONE_IN - 0.15, PHONE_IN + 0.45));
+  const pout = easeInOut(prog(t, PHONE_OUT - 0.1, PHONE_OUT + 0.4));
+  phone.style.transform = `translateY(${(1 - pin) * 1500 + pout * 1600}px)`;
+  phone.style.visibility = (pin > 0 && pout < 1) ? 'visible' : 'hidden';
+
+  // 3. 화면 바꾸기 (옆으로 밀면서 겹침) + 확대 + 강조
+  SCREENS.forEach((s, i) => {
+    const el = document.getElementById('shot-' + s.id);
+    const first = i === 0, last = i === SCREENS.length - 1;
+    const enter = first ? 1 : easeInOut(prog(t, s.t0 - 0.2, s.t0 + 0.25));
+    const leave = last ? 0 : easeInOut(prog(t, s.t1 - 0.2, s.t1 + 0.25));
+    const visible = enter > 0 && leave < 1;
+    el.style.display = visible ? 'block' : 'none';
+    if (!visible) return;
+    const z = s.zoom[0] + (s.zoom[1] - s.zoom[0]) * easeInOut(prog(t, s.t0, s.t1));
+    const [fx, fy] = [s.focus[0], s.focus[1] - 84];
+    const dx = (1 - enter) * 1080 - leave * 1080;
+    el.style.transform = `scale(${K}) translate(${dx}px, 0) translate(${fx}px, ${fy}px) scale(${z}) translate(${-fx}px, ${-fy}px)`;
+    el.style.zIndex = i;
+    (s.hl || []).forEach((h, j) => {
+      const e = document.getElementById(`hl-${s.id}-${j}`);
+      const o = window01(t, h.a, h.b, 0.25);
+      e.style.opacity = o;
+      const pulse = 1 + 0.012 * Math.sin((t - h.a) * 7);
+      e.style.transform = `scale(${(0.94 + 0.06 * easeOut(prog(t, h.a, h.a + 0.3))) * pulse})`;
+    });
+    (s.tap || []).forEach((p, j) => {
+      const e = document.getElementById(`tap-${s.id}-${j}`);
+      const q = prog(t, p.at, p.at + 0.55);
+      e.style.opacity = q > 0 && q < 1 ? (1 - q) : 0;
+      e.style.transform = `scale(${0.4 + 1.4 * easeOut(q)})`;
+    });
+  });
+
+  // 4. 자막
+  SCREENS.forEach(s => {
+    const c = document.getElementById('cap-' + s.id);
+    const a = s.t0 + 0.05, b = s.t1 - 0.02;
+    const inP = easeOut(prog(t, a, a + 0.35));
+    const o = window01(t, a, b, 0.22);
+    c.style.opacity = o;
+    c.style.transform = `translateY(${(1 - inP) * 40}px) scale(${0.92 + 0.08 * back(prog(t, a, a + 0.4))})`;
+  });
+
+  // 5. 무료·내 폰에만
+  const free = document.getElementById('free');
+  const fIn = back(prog(t, 22.75, 23.3));
+  free.style.opacity = window01(t, 22.75, 25.0, 0.25);
+  free.style.transform = `scale(${0.7 + 0.3 * fIn})`;
+
+  // 6. 마지막 장면
+  const cta = document.getElementById('cta');
+  cta.style.opacity = easeOut(prog(t, 25.0, 25.35));
+  const ci = back(prog(t, 25.0, 25.6));
+  cta.style.transform = `scale(${0.8 + 0.2 * ci})`;
+  const icon = cta.querySelector('.icon');
+  icon.style.transform = `rotate(${(1 - easeOut(prog(t, 25.0, 25.7))) * -14}deg)`;
+  const search = cta.querySelector('.search');
+  search.style.transform = `scale(${1 + 0.035 * Math.max(0, Math.sin((t - 26) * 5)) * (t > 26 ? 1 : 0)})`;
+}
+
+window.DURATION = DURATION;
+window.setTime = setTime;
+window.ready = Promise.all([
+  document.fonts.load('800 72px Pretendard'), document.fonts.load('700 58px Pretendard'),
+  document.fonts.load('120px "Noto Color Emoji"', '🍜'),
+  ...[...document.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })),
+]);
+setTime(0);
+if (location.search.includes('play')) {
+  window.ready.then(() => {
+    const start = performance.now();
+    const tick = () => { const t = ((performance.now() - start) / 1000) % DURATION; setTime(t); requestAnimationFrame(tick); };
+    tick();
+  });
+}
+</script>
+</body>
+</html>
