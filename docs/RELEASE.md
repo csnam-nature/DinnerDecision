@@ -28,7 +28,7 @@
 | 광고 코드 (AdMob: 목록 네이티브·상세 배너·저장 뒤 전면, UMP 동의) | `app/lib/app/ads/`, 8.1 | ✅ 테스트 광고로 동작 · ⏳ 실기기 확인 (8.4) |
 | AdMob 계정·앱·광고 단위 3개 | AdMob 웹, 8.2 | ⏳ |
 | 개인정보처리방침 광고 반영 (맞춤형 광고·행태정보 장) | `server/src/privacy.ts` (시행일 2026-12-11) | ✅ 코드 · ⏳ 서버 배포 |
-| app-ads.txt | 서버 `GET /app-ads.txt` + 도메인, 8.5 | ✅ 코드 · ⏳ 도메인·게시자 ID |
+| app-ads.txt | GitHub Pages `https://csnam-viva.github.io/app-ads.txt`, 8.5 | ✅ 올림 · 스토어 웹사이트 등록 (2026-12-15) |
 
 > 아이콘을 바꿀 때: `app/assets/icon/`의 그림을 바꾸고 `app` 폴더에서 `dart run flutter_launcher_icons`.
 > ⚠️ 이 도구가 `ios/Runner.xcodeproj/project.pbxproj`의 `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`를 `AppIcon`으로 잘못 바꿉니다(값은 `YES`여야 함). 실행한 뒤 이 파일은 되돌리세요: `git checkout -- ios/Runner.xcodeproj/project.pbxproj`
@@ -43,8 +43,8 @@
 | A2 | 개발 빌드로 테스트 광고 3곳 확인 | 8.4 | ⏳ |
 | A3 | 서버 배포(개인정보처리방침 광고 장), app-ads.txt용 도메인 정하기 | 8.5 | ⏳ |
 | A4 | Play Console: 광고 "예", 광고 ID 선언, 데이터 보안 수정, 웹사이트 | 8.6, 5장 | ⏳ |
-| A5 | 실제 광고 ID로 AAB `1.0.0 (6)` → 내부 테스트로 Play 설치 확인 → **프로덕션 출시** | 8.3, 8.6, 8.9 | ⏳ |
-| A6 | 프로덕션 출시 뒤: AdMob에 스토어 연결·앱 검토·app-ads.txt 확인·지급 설정 | 8.7 | ⏳ |
+| A5 | 실제 광고 ID로 AAB `1.0.0 (6)` → 내부 테스트로 Play 설치 확인 → **프로덕션 출시** | 8.3, 8.6, 8.9 | ✅ 2026-12-14 공개 |
+| A6 | 프로덕션 출시 뒤: AdMob에 스토어 연결·앱 검토·app-ads.txt 확인·지급 설정 | 8.7 | ⏳ 2026-12-15: app-ads.txt·스토어 웹사이트 완료, AdMob에 Google Play 연결 → 앱 **검토 중**(준비 중). 승인 전까지 광고는 `Account not approved yet`. AdMob 상단 "결제 문제 - 조치 필요" 처리 필요 |
 
 **기존 남은 일**
 
@@ -136,9 +136,9 @@ flutter build appbundle --release --dart-define-from-file=dart_defines.release.j
 | 카테고리 | 식음료 |
 | 태그 (Play Console에서 최대 5개 선택) | 음식점 찾기, 지도, 날씨 등 비슷한 것 |
 | 광고 포함 | **예** (2026-12-11 바꿈) |
-| 웹사이트 (스토어 등록정보 › 연락처 세부정보) | app-ads.txt를 올린 도메인 (8.5). AdMob이 이 주소에서 app-ads.txt를 찾습니다 |
+| 웹사이트 (스토어 설정 › 스토어 등록정보 연락처 세부정보) | `https://csnam-viva.github.io` (8.5). AdMob이 이 주소의 루트에서 app-ads.txt를 찾습니다 |
 | 연락처 이메일 | 개인정보처리방침의 문의 이메일과 같게 |
-| 개인정보처리방침 URL | `https://dinner-api.<계정>.workers.dev/privacy` |
+| 개인정보처리방침 URL | `https://dinner-api.csnam515.workers.dev/privacy` |
 | 앱 아이콘 | `docs/store/icon_512.png` |
 | 그래픽 이미지 | `docs/store/feature_graphic.png` |
 
@@ -277,7 +277,7 @@ Android Studio에서는 **Logcat** 창 왼쪽의 📷 버튼(또는 Running Devi
    - 패키지 이름을 묻는 칸이 있으면 **`kr.naturetec.dinnerdecision`**을 그대로 넣습니다. 칸이 없으면 첫 AAB의 `applicationId`가 패키지 이름이 됩니다.
    - ⚠️ 한 번 정해지면 바꿀 수 없습니다. 다른 이름(예: `kr.csnam.restaurantdecision`)으로 묶인 앱에 올리면 `APK 또는 Android App Bundle의 패키지 이름에는 ...이(가) 있어야 합니다` 오류가 납니다. 그때는 앱을 새로 만들고, 잘못 만든 초안 앱은 지웁니다. 앱 코드의 패키지 이름은 네이버 지도·Firebase·iOS에 등록되어 있어 바꾸지 않습니다.
 2. 대시보드의 **앱 설정** 항목을 차례로 채웁니다. 답은 이 문서 4·5장에 있습니다.
-   - 개인정보처리방침: `https://dinner-api.<계정>.workers.dev/privacy`
+   - 개인정보처리방침: `https://dinner-api.csnam515.workers.dev/privacy`
    - 앱 액세스 권한: 모든 기능 이용 가능(로그인 없음)
    - 광고: **있음** (2026-12-11 바꿈), 광고 ID: 사용 (5장)
    - 콘텐츠 등급: 설문 작성
@@ -407,20 +407,35 @@ Android Studio에서는 **Logcat** 창 왼쪽의 📷 버튼(또는 Running Devi
 - `server` 폴더에서 `npm run deploy` → 브라우저로 `/privacy`의 6장 확인
 
 **app-ads.txt** — AdMob이 "이 앱의 광고 판매자가 맞다"고 확인하는 파일입니다. 없으면 광고가 제한되고 수익이 줄어듭니다.
-AdMob은 스토어 등록정보의 **웹사이트 주소의 (최상위) 도메인 루트**에서 `/app-ads.txt`를 찾습니다.
+AdMob은 스토어 등록정보의 **웹사이트 주소의 도메인 루트**에서 `/app-ads.txt`를 찾습니다. 하위 폴더(`…/DinnerDecision/app-ads.txt`)에 두면 못 찾습니다.
 
-- 서버에 `GET /app-ads.txt`를 만들었습니다. `server/wrangler.toml`의 `ADMOB_PUBLISHER_ID = "pub-숫자"`를 채우고 배포하면 `google.com, pub-숫자, DIRECT, f08c47fec0942fa0` 한 줄을 내줍니다 (비어 있으면 404).
-- ⚠️ 지금 주소 `dinner-api.<계정>.workers.dev`는 하위 도메인이라, AdMob이 `<계정>.workers.dev`처럼 위쪽 도메인에서 파일을 찾으면 확인에 실패할 수 있습니다.
-- **권장: 도메인을 하나 사서(Cloudflare에서 연 1~2만 원) 이 Worker에 연결**합니다. Cloudflare 대시보드 › Workers › `dinner-api` › 설정 › 도메인 및 경로 › **사용자 지정 도메인 추가**. 그러면 `https://<도메인>/app-ads.txt`와 `https://<도메인>/privacy`가 같은 서버에서 열립니다. 스토어 웹사이트에 `https://<도메인>`을, (선택) 개인정보처리방침 URL도 새 주소로 바꿉니다.
-- 무료 대안: GitHub Pages 사용자 사이트(`<아이디>.github.io`) 루트에 `app-ads.txt`를 올리고 그 주소를 웹사이트로 적습니다.
-- 확인: 브라우저로 `https://<도메인>/app-ads.txt`가 위 한 줄로 열리는지.
+**지금 쓰는 주소 (2026-12-15)**
+
+| 무엇 | 주소 |
+|---|---|
+| 스토어 웹사이트 | `https://csnam-viva.github.io` |
+| app-ads.txt | `https://csnam-viva.github.io/app-ads.txt` |
+| 사이트 저장소 | GitHub `csnam-viva/csnam-viva.github.io` (공개, GitHub Pages 사용자 사이트) |
+| 개인정보처리방침 | `https://dinner-api.csnam515.workers.dev/privacy` (서버가 제공, 사이트 첫 페이지에서 링크) |
+
+`app-ads.txt` 내용 (AdMob › 앱 › **app-ads.txt 설정하기**에 나오는 줄과 같아야 함):
+
+```
+google.com, pub-2127608625371090, DIRECT, f08c47fec0942fa0
+```
+
+- 저장소 이름이 반드시 `<GitHub 아이디>.github.io`여야 도메인 루트로 열립니다. 파일은 저장소 맨 위에 둡니다 (`app-ads.txt`, `index.html`).
+- **고치기**: GitHub에서 저장소 › 파일 › ✏️ 편집 › **Commit changes**. 몇 분 뒤 사이트에 반영됩니다 (저장소 **Actions** 탭의 `pages build and deployment`가 초록이면 끝).
+- 광고 네트워크를 더 붙이면(미디에이션) 그 회사가 주는 줄을 **아래에 추가**합니다. Google 줄은 지우지 않습니다. 같은 AdMob 계정의 다른 앱도 이 파일 하나로 됩니다.
+- 확인: 시크릿 창에서 위 app-ads.txt 주소가 그 한 줄로 열리는지. 고친 직후 브라우저에 예전 페이지가 보이면 **Ctrl+F5** (2026-12-15에 캐시 때문에 처리방침 링크가 404로 보였던 적 있음).
+- 서버의 `GET /app-ads.txt`(`server/wrangler.toml`의 `ADMOB_PUBLISHER_ID`)는 쓰지 않으므로 비워 둡니다. `dinner-api.csnam515.workers.dev`는 하위 도메인이라 AdMob 확인에 실패할 수 있어서 GitHub Pages를 골랐습니다. 나중에 도메인을 사서 Worker에 연결하면 그쪽으로 옮길 수 있습니다 (Cloudflare › Workers › `dinner-api` › 설정 › 도메인 및 경로 › 사용자 지정 도메인 추가 → `ADMOB_PUBLISHER_ID = "pub-2127608625371090"` → 스토어 웹사이트 변경).
 
 ### 8.6 Play Console에서 바꿀 것 (출시 전)
 
 1. **앱 콘텐츠 › 광고**: "예, 앱에 광고가 포함되어 있습니다" → 스토어에 "광고 포함" 표시가 붙습니다.
 2. **앱 콘텐츠 › 광고 ID**: 광고 ID 사용 "예" → 목적 **광고 또는 마케팅** (+ 분석, 사기 방지·보안). Android 13 이상을 대상으로 하면 필수 선언입니다. (`AD_ID` 권한은 광고 SDK가 매니페스트에 자동으로 넣습니다.)
 3. **앱 콘텐츠 › 데이터 보안**: 5장의 ⭐ 줄 반영 (Google 안내 표와 대조)
-4. **스토어 등록정보 › 연락처 세부정보 › 웹사이트**: 8.5의 도메인
+4. **스토어 설정 › 스토어 등록정보 연락처 세부정보 › 웹사이트**: `https://csnam-viva.github.io` (8.5)
 5. **타겟층**은 만 18세 이상 그대로. 13세 미만을 넣으면 가족 정책 때문에 광고 설정이 크게 바뀝니다.
 6. 빌드 올리기와 출시는 8.9
 
